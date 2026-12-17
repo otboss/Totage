@@ -6,7 +6,6 @@ import (
 	endpoints "waterordersystem/GOBACKEND/modules/organization/api"
 	db_organization "waterordersystem/GOBACKEND/modules/organization/infrastructure"
 	common "waterordersystem/GOBACKEND/shared/api"
-	"waterordersystem/GOBACKEND/utils"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -28,6 +27,12 @@ func (s *Handlers) GetOrganizationHandler(
 	// }
 
 	organization, err := db_organization.Query.GetOrganization(ctx, req.Msg.OrganizationId)
+	if err == pgx.ErrNoRows {
+		return nil, connect.NewError(
+			connect.CodeNotFound,
+			errors.New("organization not found"),
+		)
+	}
 	if err != nil {
 		return nil, connect.NewError(
 			connect.CodeInternal,
@@ -54,58 +59,39 @@ func (s *Handlers) GetOrganizationHandler(
 	countryCode := common.CountryCodeAlpha3(country)
 	currencyCode := common.Currency(currency)
 
-	maxOrderQueueSize := int64(organization.MaxOrderQueueSize.Int16)
-	var bankAccountDetails []*endpoints.CreateOrganizationCommand_BankAccountConfig
-
-	for _, bankAccountDetail := range bankAccountDetails {
-		bankAccountDetails = append(bankAccountDetails, &endpoints.CreateOrganizationCommand_BankAccountConfig{
-			Bank:             bankAccountDetail.Bank,
-			Branch:           bankAccountDetail.Branch,
-			AccountName:      bankAccountDetail.AccountName,
-			AccountNumber:    bankAccountDetail.AccountNumber,
-			AccountType:      bankAccountDetail.AccountType,
-			AccountOwnership: bankAccountDetail.AccountOwnership,
-		})
+	var instagramHandle *string
+	if organization.InstagramHandle.Valid {
+		instagramHandle = &organization.InstagramHandle.String
 	}
 
-	var decryptedRestSdkClientID *string = nil
-	paypalCredentials, err := db_organization.Query.GetPayPalCredentialByOrganizationID(ctx, req.Msg.OrganizationId)
-	if err != nil && err != pgx.ErrNoRows {
-		return nil, connect.NewError(
-			connect.CodeInternal,
-			errors.New("internal server error"),
-		)
-	}
-	if err != pgx.ErrNoRows {
-		val, err := utils.AES.Decrypt(utils.Env.ENC_KEY, paypalCredentials.RestSdkClientIDEncrypted.String)
-		if err != nil {
-			return nil, connect.NewError(
-				connect.CodeInternal,
-				errors.New("internal server error"),
-			)
+	var avaterImage *endpoints.AvaterImage
+	if len(organization.Avatar) > 0 && organization.AvatarMimeType.Valid {
+		avaterImage = &endpoints.AvaterImage{
+			ImageData: organization.Avatar,
+			MimeType:  organization.AvatarMimeType.String,
 		}
-		decryptedRestSdkClientID = &val
+	}
+
+	var phoneNumber *string = nil
+	if organization.Phone.Valid {
+		phoneNumber = &organization.Phone.String
 	}
 
 	return connect.NewResponse(&endpoints.GetOrganizationResponse{
-		Organization: &endpoints.CreateOrganizationCommand{
-			OrganizationId:     &organization.ID,
-			OrganizationName:   organization.OrganizationName,
-			Address:            organization.Address,
-			Phone:              organization.Phone,
-			Country:            countryCode,
-			Currency:           currencyCode,
-			DutyFreeKm:         organization.DutyFreeKm,
-			Email:              organization.Email,
-			MaxOrderQueueSize:  &maxOrderQueueSize,
-			SubmitForApproval:  &organization.IsSubmittedForApproval,
-			BankAccountDetails: bankAccountDetails,
-			PaypalMerchantDetails: &endpoints.PaypalMerchantDetails{
-				SubscriptionId: paypalCredentials.SubscriptionID,
-			},
+		Id:               req.Msg.OrganizationId,
+		OrganizationName: organization.OrganizationName,
+		Address: &endpoints.GetOrganizationResponse_Address{
+			RawAddress: organization.Address,
+			Latitude:   organization.AddressLatitude,
+			Longitude:  organization.AddressLongitude,
 		},
-		PaypalClientId: decryptedRestSdkClientID,
-		// IsApproved:     organization.IsApproved,
-		Rating: int64(organization.Rating),
+		Phone:             phoneNumber,
+		Country:           countryCode,
+		Currency:          currencyCode,
+		DutyFreeKm:        organization.DutyFreeKm,
+		GoogleMapsPlaceId: organization.GoogleMapsPlaceID,
+		InstagramHandle:   instagramHandle,
+		Avatar:            avaterImage,
+		Rating:            int64(organization.Rating),
 	}), nil
 }

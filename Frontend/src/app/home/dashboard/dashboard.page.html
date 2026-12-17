@@ -26,8 +26,8 @@
   </ion-refresher>
 
   <div class="dashboard-desc">
-    <div>
-      <span>Your Organizations</span>
+    <div class="dashboard-section-header">
+      <h2 class="section-title">Your Organizations</h2>
     </div>
     <div>
       
@@ -46,7 +46,29 @@
 
 
         @if((organizations?.organizations ?? []).length === 0 && isFetchingOrganizations === false){
-          Nothing to show here
+          <div class="empty-org-card-wrapper">
+            <ion-card class="empty-org-card">
+              <div class="empty-card-content">
+                <div class="icon-circle">
+                  <ion-icon [src]="storefrontIcon" aria-hidden="true"></ion-icon>
+                </div>
+
+                <h3 class="empty-title">No Organizations Yet</h3>
+
+                <p class="empty-description">
+                  Create and verify your business profile to start managing your
+                  organization and linking your accounts.
+                </p>
+
+                <div class="empty-action-wrapper">
+                  <ion-button class="create-org-btn" (click)="createOrganization()">
+                    <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+                    <span>Create Organization</span>
+                  </ion-button>
+                </div>
+              </div>
+            </ion-card>
+          </div>
         }
 
         @if(isFetchingOrganizations === true){
@@ -55,6 +77,50 @@
 
         @if(organizations !== undefined && isFetchingOrganizations === false){
           @for(organization of organizations.organizations; track $index){
+
+            
+
+            <ion-card
+              class="org-list-card"
+              button="true"
+              (click)="goToOrganization($event, organization)"
+            >
+              <div class="card-body">
+                <div class="card-top-row">
+                  <div class="org-avatar">
+                    <ion-icon [src]="storefrontIcon" aria-hidden="true"></ion-icon>
+                  </div>
+
+                  <div class="org-info">
+                    <h3 class="org-name">{{ organization.organizationName }}</h3>
+                    <p class="org-address">{{ organization.address }}</p>
+                  </div>
+
+                  <ion-icon
+                    name="chevron-forward"
+                    class="card-chevron"
+                    aria-hidden="true"
+                  ></ion-icon>
+                </div>
+
+                <div class="status-badges-row">
+                  @if (organization.instagramHandle !== null) {
+                    <span class="status-pill verified">
+                      <ion-icon name="logo-instagram" aria-hidden="true"></ion-icon>
+                      <span>&#64;{{ organization.instagramHandle }}</span>
+                    </span>
+                  } @else {
+                    <span class="status-pill unlinked">
+                      <ion-icon name="ellipse-outline" aria-hidden="true"></ion-icon>
+                      <span>Instagram Not Linked</span>
+                    </span>
+                  }
+                </div>
+              </div>
+            </ion-card>
+
+
+
             <ion-card class="ion-activatable ripple-parent organization-card-md" (click)="goToOrganization($event, organization)">
               <div class="organization-logo">
                 <!-- TODO: Implement logos-->
@@ -67,14 +133,14 @@
                     <div class="organization-desc--name">
                       <ion-text class="organization-desc--title">{{ organization.organizationName }}</ion-text>
                     </div>
-                    @if(organization.isApproved == false){
+                    <!-- @if(organization.isApproved == false){
                       <ion-icon class="organization-desc--pending-icon" name="hourglass-outline" color="warning"></ion-icon>
-                    }
+                    } -->
                   </div>
                 </div>
-                <div>
+                <!-- <div>
                   <ion-text class="organization-desc--member-cnt">Members: {{ organization.memberCount }} </ion-text>
-                </div>
+                </div> -->
                 <div class="organization-desc--rating">
                   @for (num of [1, 2, 3, 4, 5]; track num) {
                     @if(isHalfRating(organization.rating, num)){

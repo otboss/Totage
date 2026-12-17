@@ -7,7 +7,7 @@ import { add, albumsOutline, basketOutline, cardOutline, carOutline, eggOutline,
 import { AppRoutes } from 'src/constants/AppRoutes';
 import { Assets } from 'src/constants/Assets';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Account, GetAccountsQuerySchema, GetAccountsResponse, GetOrganizationQuerySchema, GetOrganizationResponse, GetOrganizationsResponse_Organization, GetOrganizationsResponse_OrganizationSchema, GetOrganizationsResponseSchema } from 'src/app/shared/services/client/modules/organization/api/organization_pb';
+import { Account, GetAccountsQuerySchema, GetAccountsResponse, GetOrganizationQuerySchema, GetOrganizationResponse } from 'src/app/shared/services/client/modules/organization/api/organization_pb';
 import { Location } from '@angular/common';
 import { OrganizationService } from '../organization.service';
 import { create } from '@bufbuild/protobuf';
@@ -15,6 +15,7 @@ import { InfiniteScrollCustomEvent, RefresherCustomEvent } from '@ionic/core';
 import { GetVehiclesQuerySchema, GetVehiclesResponse, Vehicle } from 'src/app/shared/services/client/modules/logistic/api/logistic_pb';
 import { GetOrganizationOrdersQuerySchema, GetOrganizationOrdersResponse } from 'src/app/shared/services/client/modules/order/api/order_pb';
 import { OrderType } from 'src/app/shared/services/client/shared/api/order_type_pb';
+import { PaymentMethod } from 'src/app/shared/services/client/shared/api/payment_method_pb';
 // import { GetOrdersQuerySchema, GetOrdersResponse } from 'src/app/shared/services/client/modules/order/api/order_pb';
 
 @Component({
@@ -35,7 +36,7 @@ export class OrganizationPage implements OnInit {
   readonly honeyImage: string = Assets.Images.honey
   readonly cesspoolImage: string = Assets.Images.cesspool
   readonly dashboardPage: string = AppRoutes.Dashboard()
-  readonly organizationSettingsPage: string = AppRoutes.OrganizationSettings()
+  // readonly organizationSettingsPage: string = AppRoutes.OrganizationSettings(null)
   // readonly organizationCreateAccountPage: string = AppRoutes.OrganizationCreateAccount()
   isSearchOn: boolean = false
   
@@ -95,7 +96,7 @@ export class OrganizationPage implements OnInit {
       this.accounts = await this.organizationService.getAccounts(
         create(
             GetAccountsQuerySchema, {
-            organizationId: this.organization.organization.organizationId!,
+            organizationId: this.organization.id,
             pagination: {
               limit: this.limit,
               filterText: this.isSearchOn ? this.filterText : "",
@@ -121,7 +122,7 @@ export class OrganizationPage implements OnInit {
       this.vehicles = await this.organizationService.getVehicles(
         create(
             GetVehiclesQuerySchema, {
-            organizationId: this.organization.organization.organizationId!,
+            organizationId: this.organization.id,
             pagination: {
               limit: BigInt(100),
               filterText: this.isSearchOn ? this.filterText : "",
@@ -147,7 +148,7 @@ export class OrganizationPage implements OnInit {
       this.orders = await this.organizationService.getOrders(
         create(
             GetOrganizationOrdersQuerySchema, {
-            organizationId: this.organization.organization.organizationId!,
+            organizationId: this.organization.id,
             pagination: {
               limit: this.limit,
               filterText: this.isSearchOn ? this.filterText : "",
@@ -175,11 +176,11 @@ export class OrganizationPage implements OnInit {
   }
 
   goToSettings(){
-    this.router.navigateByUrl(AppRoutes.OrganizationSettings())
+    this.router.navigateByUrl(AppRoutes.OrganizationSettings(this.organization.id.toString()))
   }
 
   goToAddVehiclePage(){
-    this.router.navigateByUrl(AppRoutes.VehiclesCreate().replace(":organizationId", this.organization.organization.organizationId!.toString())),
+    this.router.navigateByUrl(AppRoutes.VehiclesCreate(this.organization.id.toString())),
     {
       state: {
         organization: this.organization
@@ -188,12 +189,21 @@ export class OrganizationPage implements OnInit {
   }
 
   goToEditVehiclePage(vehicle: Vehicle){
-    this.router.navigateByUrl(`${AppRoutes.VehiclesEdit(vehicle.vehicleId).replace(":organizationId", this.organization.organization.organizationId!.toString())}`, 
+    this.router.navigateByUrl(`${AppRoutes.VehiclesEdit(this.organization.id.toString(), vehicle.vehicleId)}`, 
     {
       state: {
-        organizationId: this.organization.organization.organizationId, // TODO: Set organization id correctlu
+        organizationId: this.organization.id, // TODO: Set organization id correctlu
         // organization: this.organization,
         vehicle,
+      }
+    })
+  }
+
+  goToEditMPaymentMethodPaypalPage(){
+    this.router.navigateByUrl(AppRoutes.PaymentMethodEditPaypal(this.organization.id.toString()),
+    {
+      state: {
+        selectedPaymentMethod: PaymentMethod.PAYPAL
       }
     })
   }
@@ -213,13 +223,13 @@ export class OrganizationPage implements OnInit {
 
   createAccount(){
     this.router.navigateByUrl(
-      AppRoutes.OrganizationCreateAccount().replace(":organizationId", this.organization.organization.organizationId.toString())
+      AppRoutes.OrganizationCreateAccount(this.organization.id.toString())
     )
   }
 
   editAccount(account: Account){
     this.router.navigateByUrl(
-      AppRoutes.OrganizationEditAccount().replace(":organizationId", this.organization.organization.organizationId.toString()).replace(":accountId", account.accountId), {
+      AppRoutes.OrganizationEditAccount(this.organization.id.toString(), account.accountId), {
         state: account
       }
     )
@@ -242,7 +252,7 @@ export class OrganizationPage implements OnInit {
   }
 
   navigateToAddEdit(orderType: OrderType){
-    this.router.navigateByUrl(AppRoutes.OrganizationAddEditOrderType().replace(":organizationId", this.organization.organization.organizationId!.toString()), {
+    this.router.navigateByUrl(AppRoutes.OrganizationAddEditOrderType(this.organization.id.toString()).replace(":organizationId", this.organization.id.toString()), {
       state: { orderType }
     })
   }

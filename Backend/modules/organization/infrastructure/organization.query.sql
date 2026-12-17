@@ -1,16 +1,45 @@
+-- -- name: CreateOrganizationsDraft :one
+-- INSERT INTO organization.organizations_draft
+-- (
+--     user_id,
+--     google_maps_place_id
+-- )
+-- VALUES
+-- (
+--     $1,
+--     $2
+-- )
+-- RETURNING 
+--     id;
+
+-- -- name: UpdateOrganizationsDraft :exec
+-- UPDATE organization.organizations_draft
+-- SET instagram_handle = $1
+-- WHERE user_id = $2;
+
+-- -- name: GetOrganizationsDraft :many
+-- SELECT
+--     id,
+--     google_maps_place_id,
+--     instagram_handle
+-- FROM organization.organizations_draft
+-- WHERE user_id = $1;
+
 -- name: CreateOrganization :one
 INSERT INTO organization.organizations
 (
-    organization_name,
+    owner_user_id,
+    avatar,
+    avatar_mime_type,
+    instagram_handle,
+    google_maps_place_id,
+    address,
+    address_geog,
     phone,
-    email,
+    organization_name,
     country,
     currency,
-    address,
-    duty_free_km,
-    max_order_queue_size,
-    -- min_selection_time_in_milliseconds,
-    address_geog
+    duty_free_km
 )
 VALUES
 (
@@ -19,38 +48,19 @@ VALUES
     $3,
     $4,
     $5,
-    $6, 
+    $6,
+    ST_SetSRID(ST_MakePoint(sqlc.arg(address_longitude)::float, sqlc.arg(address_latitude)::float), 4326)::geography,
     $7,
     $8,
-    -- $9,
-    ST_SetSRID(ST_MakePoint(sqlc.arg(address_longitude)::float, sqlc.arg(address_latitude)::float), 4326)::geography
+    $9,
+    $10,
+    $11
 )
 RETURNING 
     id;
 
--- name: UpdateOrganization :exec
-UPDATE organization.organizations
-SET
-    phone = $2,
-    email = $3,
-    country = $4,
-    currency = $5,
-    address = $6,
-    address_geog = ST_SetSRID(ST_MakePoint(sqlc.arg(address_longitude)::float, sqlc.arg(address_latitude)::float), 4326)::geography,
-    duty_free_km = $7,
-    max_order_queue_size = $8,
-    -- min_selection_time_in_milliseconds = $9,
-    is_submitted_for_approval = $9
-WHERE id = $1;
-
--- name: UpdateOrganizationApproval :exec
-UPDATE organization.organizations
-SET is_approved = TRUE
-WHERE id = $1;
-
--- name: UpdateOrganizationVerifyEmailAndPhone :exec
-UPDATE organization.organizations
-SET is_email_and_phone_verified = TRUE
+-- name: DeleteOrganizationById :exec
+DELETE FROM organization.organizations
 WHERE id = $1;
 
 -- name: UpdateOrganizationRating :exec
@@ -80,6 +90,34 @@ VALUES
 RETURNING 
     id;
 
+-- name: CreateOrganizationMailList :one
+INSERT INTO organization.organization_mail_list
+    (
+        organization_id,
+        email
+    )
+VALUES
+    (
+        $1,
+        $2
+    )
+RETURNING
+    id;
+
+
+-- name: GetOrganizationMailListByOrganizationId :many
+SELECT
+    id,
+    email
+FROM organization.organization_mail_list
+WHERE organization_id = $1;
+
+-- -- name: DeleteOrganizations :exec
+-- DELETE FROM organization.organizations;
+
+-- name: DeleteOrganizationMailList :exec
+DELETE FROM organization.organization_mail_list
+WHERE id = $1;
     
 -- name: UpdateAccountInvitationAccepted :exec
 UPDATE organization.accounts 
@@ -97,64 +135,141 @@ WHERE id = sqlc.arg(account_id);
 -- name: GetOrganization :one
 SELECT 
     id,
-    avatar_url,
+    owner_user_id,
+    avatar,
+    avatar_mime_type,
     instagram_handle,
-    organization_name,
-    phone,
-    email,
-    country,
-    currency,
     address,
+    google_maps_place_id,
+    organization_name,
+    country,
+    phone,
+    currency,
     duty_free_km,
-    max_order_queue_size,
+    rating,
+    is_deleted,
     ST_X(address_geog::geometry)::float AS address_longitude,
     ST_Y(address_geog::geometry)::float AS address_latitude,
-    is_email_and_phone_verified,
-    is_submitted_for_approval,
-    rating,
-    is_approved
-FROM organization.organizations WHERE id = $1 AND is_deleted = FALSE;
+    created_at,
+    updated_at
+FROM organization.organizations WHERE id = $1
+AND is_deleted = FALSE;
+
+-- name: GetOrganizationsForUser :many
+SELECT 
+    organization.organizations.id,
+    organization.organizations.owner_user_id,
+    organization.organizations.avatar,
+    organization.organizations.avatar_mime_type,
+    organization.organizations.instagram_handle,
+    organization.organizations.address,
+    organization.organizations.google_maps_place_id,
+    organization.organizations.organization_name,
+    organization.organizations.country,
+    organization.organizations.phone,
+    organization.organizations.currency,
+    organization.organizations.duty_free_km,
+    organization.organizations.rating,
+    organization.organizations.is_deleted,
+    ST_X(organization.organizations.address_geog::geometry)::float AS address_longitude,
+    ST_Y(organization.organizations.address_geog::geometry)::float AS address_latitude
+FROM organization.organizations
+JOIN organization.accounts
+ON organization.organizations.id = organization.accounts.organization_id
+WHERE organization.organizations.is_deleted = FALSE
+AND organization.organizations.id >= sqlc.arg(offset_id)::bigint
+AND organization.organizations.organization_name ILIKE '%' || sqlc.arg(filter_text)::text || '%'
+AND organization.accounts.user_id = sqlc.arg(user_id)::bigint
+LIMIT sqlc.arg(limitation)::bigint;
+
+-- name: CreateGoogleMapsVerification :one
+INSERT INTO organization.google_maps_verification
+(
+    user_id,
+    verification_code_id
+)
+VALUES
+(
+    $1,
+    sqlc.arg(verification_code_id)::uuid
+)
+ON CONFLICT (user_id)
+DO UPDATE SET
+    verification_code_id = EXCLUDED.verification_code_id
+RETURNING 
+    id;
+
+-- name: DeleteGoogleMapsVerificationAttempt :exec
+DELETE FROM organization.google_maps_verification
+WHERE id = $1;
+
+-- name: GetGoogleMapsVerificationByUserId :one
+SELECT 
+    organization.google_maps_verification.id,
+    shared.verification_codes.verification_code,
+    shared.verification_codes.verification_code_uuid,
+    shared.verification_codes.failed_attempts,
+    shared.verification_codes.is_completed,
+    shared.verification_codes.created_at
+FROM organization.google_maps_verification
+JOIN shared.verification_codes
+ON organization.google_maps_verification.verification_code_id = shared.verification_codes.id
+WHERE organization.google_maps_verification.user_id = $1;
+
+
+
+-- name: DeleteGoogleMapsVerificationAttemptByUserId :exec
+DELETE FROM organization.google_maps_verification
+WHERE user_id = $1;
 
 -- name: CreateInstagramHandleVerification :one
 INSERT INTO organization.instagram_handle_verification
 (
-    organization_id
+    user_id,
+    verification_code_id
 )
 VALUES
 (
-    $1
+    $1,
+    sqlc.arg(verification_code_id)::uuid
 )
-ON CONFLICT (organization_id)
+ON CONFLICT (user_id)
 DO UPDATE SET
-    instagram_handle_verification_code = DEFAULT,
-    instagram_handle_verification_code_timestamp = DEFAULT,
-    failed_attempts = DEFAULT
+    verification_code_id = EXCLUDED.verification_code_id
 RETURNING 
-    id,
-    instagram_handle_verification_code,
-    instagram_handle_verification_code_timestamp,
-    failed_attempts;
+    id;
 
 -- name: IncrementInstagramHandleVerificationFailedAttempt :exec
-UPDATE organization.instagram_handle_verification
-SET failed_attempts = failed_attempts + 1
+-- UPDATE organization.instagram_handle_verification
+-- SET failed_attempts = failed_attempts + 1
+-- WHERE id = $1;
+
+-- name: DeleteInstagramVerificationAttempt :exec
+DELETE FROM organization.instagram_handle_verification
 WHERE id = $1;
 
--- name: GetInstagramHandleVerificationByOrganizationId :one
+-- name: DeleteInstagramVerificationAttemptByUserId :exec
+DELETE FROM organization.instagram_handle_verification
+WHERE user_id = $1;
+
+-- name: GetInstagramHandleVerificationByUserId :one
 SELECT 
-    id,
-    instagram_handle_verification_code,
-    instagram_handle_verification_code_timestamp,
-    failed_attempts,
-    created_at
+    organization.instagram_handle_verification.id,
+    shared.verification_codes.verification_code,
+    shared.verification_codes.verification_code_uuid,
+    shared.verification_codes.failed_attempts,
+    shared.verification_codes.is_completed,
+    shared.verification_codes.created_at
 FROM organization.instagram_handle_verification
-WHERE organization_id = $1;
+JOIN shared.verification_codes
+ON organization.instagram_handle_verification.verification_code_id = shared.verification_codes.id
+WHERE organization.instagram_handle_verification.user_id = $1;
 
 -- name: UpdateInstagramHandleAndAvatarUrl :exec
 UPDATE organization.organizations
 SET 
     instagram_handle = $1,
-    avatar_url = $2
+    avatar = $2
 WHERE id = sqlc.arg(organization_id);
 
 -- name: GetOrganizationApprovals :many
@@ -200,32 +315,32 @@ JOIN _user.users ON organization.accounts.user_id = _user.users.id
 WHERE organization.accounts.user_id = $1 AND organization.accounts.organization_id = $2;
 
 
--- name: GetOrganizationsPendingByUserId :many
-SELECT 
-    organization.organizations.id,
-    organization.organizations.organization_name,
-    organization.organizations.phone,
-    organization.organizations.email,
-    organization.organizations.country,
-    organization.organizations.currency,
-    organization.organizations.address,
-    organization.organizations.duty_free_km,
-    organization.organizations.max_order_queue_size,
-    ST_X(organization.organizations.address_geog::geometry)::float AS address_longitude,
-    ST_Y(organization.organizations.address_geog::geometry)::float AS address_latitude,
-    organization.accounts.id as accountId,
-    organization.accounts.user_id,
-    organization.accounts.organization_id,
-    organization.accounts.is_invitation_accepted,
-    organization.accounts.is_admin,
-    organization.accounts.is_customer_support,
-    organization.accounts.is_driver
+-- -- name: GetOrganizationsPendingByUserId :many
+-- SELECT 
+--     organization.organizations.id,
+--     organization.organizations.organization_name,
+--     organization.organizations.phone,
+--     organization.organizations.email,
+--     organization.organizations.country,
+--     organization.organizations.currency,
+--     organization.organizations.address,
+--     organization.organizations.duty_free_km,
+--     organization.organizations.max_order_queue_size,
+--     ST_X(organization.organizations.address_geog::geometry)::float AS address_longitude,
+--     ST_Y(organization.organizations.address_geog::geometry)::float AS address_latitude,
+--     organization.accounts.id as accountId,
+--     organization.accounts.user_id,
+--     organization.accounts.organization_id,
+--     organization.accounts.is_invitation_accepted,
+--     organization.accounts.is_admin,
+--     organization.accounts.is_customer_support,
+--     organization.accounts.is_driver
 
-FROM organization.organizations 
-JOIN organization.accounts
-ON organization.organizations.id = organization.accounts.organization_id
-WHERE organization.accounts.user_id = sqlc.arg(user_id)
-AND organization.organizations.is_approved = FALSE;
+-- FROM organization.organizations 
+-- JOIN organization.accounts
+-- ON organization.organizations.id = organization.accounts.organization_id
+-- WHERE organization.accounts.user_id = sqlc.arg(user_id)
+-- AND organization.organizations.is_approved = FALSE;
 
 -- -- name: GetSalesUnits :many
 -- SELECT
@@ -370,8 +485,8 @@ FROM organization.ice_sales_config
 WHERE organization_id = $1;
 
 
--- name: GetOrganizationMaxOrderQueueLength :one
-SELECT max_order_queue_size FROM organization.organizations WHERE id = $1;
+-- -- name: GetOrganizationMaxOrderQueueLength :one
+-- SELECT max_order_queue_size FROM organization.organizations WHERE id = $1;
 
 -- name: UpsertPayPalCredential :one
 INSERT INTO organization.paypal_credentials (
@@ -550,23 +665,43 @@ FROM organization.bank_accounts WHERE id = $1;
 
 -- name: GetOrganizationByTruckId :one
 SELECT
+
     organization.organizations.id,
-    organization.organizations.organization_name,
+    organization.organizations.avatar,
+    organization.organizations.avatar_mime_type,
+    organization.organizations.instagram_handle,
+    organization.organizations.google_maps_place_id,
+    organization.organizations.address,
     organization.organizations.phone,
-    organization.organizations.email,
+    organization.organizations.organization_name,
     organization.organizations.country,
     organization.organizations.currency,
     organization.organizations.duty_free_km,
-    organization.organizations.address,
     organization.organizations.rating,
-    organization.organizations.max_order_queue_size,
-    organization.organizations.is_approved,
+    organization.organizations.is_deleted,
     ST_X(organization.organizations.address_geog::geometry)::float AS address_longitude,
     ST_Y(organization.organizations.address_geog::geometry)::float AS address_latitude
 FROM organization.organizations 
 JOIN logistic.trucks ON organization.organizations.id = logistic.trucks.organization_id
 WHERE logistic.trucks.id = sqlc.arg(truck_id)::bigint AND organization.organizations.is_deleted = FALSE;
 
+-- name: UpdateOrganization :exec
+UPDATE organization.organizations SET
+    avatar = $2,
+    avatar_mime_type = $3,
+    instagram_handle = $4,
+    google_maps_place_id = $5,
+    address = $6,
+    address_geog = ST_SetSRID(ST_MakePoint(sqlc.arg(address_longitude)::float, sqlc.arg(address_latitude)::float), 4326)::geography,
+    phone = $7,
+    organization_name = $8,
+    country = $9,
+    currency = $10,
+    duty_free_km = $11,
+    rating = $12,
+    is_deleted = $13,
+    updated_at = DEFAULT
+WHERE id = $1;
 
 -- name: CreateOrganizationApproval :one
 INSERT INTO organization.organization_approvals
@@ -582,89 +717,32 @@ VALUES
 RETURNING 
     id;
 
--- name: GetOrganizationsForUser :many
-SELECT 
-    organization.organizations.id,
-    organization.organizations.avatar_url,
-    organization.organizations.organization_name,
-    organization.organizations.rating,
-    organization.organizations.is_approved
-FROM organization.organizations
-JOIN organization.accounts
-ON organization.organizations.id = organization.accounts.organization_id
-WHERE organization.organizations.is_deleted = FALSE
-AND organization.organizations.id >= sqlc.arg(offset_id)::bigint
-AND organization.organizations.organization_name ILIKE '%' || sqlc.arg(filter_text)::text || '%'
-AND organization.accounts.user_id = sqlc.arg(user_id)::bigint
-LIMIT sqlc.arg(limitation)::bigint;
+
+-- -- name: CreateOrganizationVerificationCode :one
+-- INSERT INTO organization.organization_verification_code
+--     (
+--         organization_id,
+--         phone_verification_codes_id,
+--         email_verification_codes_id
+--     )
+-- VALUES
+--     (
+--         $1,
+--         $2,
+--         $3
+--     )
+-- ON CONFLICT (organization_id)
+-- DO UPDATE SET 
+--         phone_verification_codes_id = $2,
+--         email_verification_codes_id = $3
+-- RETURNING
+--     id;
+
+-- -- name: DeleteOrganizationVerification :exec
+-- DELETE FROM organization.organization_verification_code
+-- WHERE id = $1;
 
 
--- name: CreateOrganizationVerificationCode :one
-INSERT INTO organization.organization_verification_code
-    (
-        organization_id,
-        phone_verification_codes_id,
-        email_verification_codes_id
-    )
-VALUES
-    (
-        $1,
-        $2,
-        $3
-    )
-ON CONFLICT (organization_id)
-DO UPDATE SET 
-        phone_verification_codes_id = $2,
-        email_verification_codes_id = $3
-RETURNING
-    id;
-
--- name: GetOrganizationVerificationCodeByOrganizationId :one
-SELECT
-    id,
-    phone_verification_codes_id,
-    email_verification_codes_id,
-    created_at
-FROM organization.organization_verification_code
-WHERE organization_id = $1;
-
-
--- name: CreateOrganizationMailList :one
-INSERT INTO organization.organization_mail_list
-    (
-        organization_id,
-        email
-    )
-VALUES
-    (
-        $1,
-        $2
-    )
-RETURNING
-    id;
-
-
--- name: GetOrganizationMailListByOrganizationId :many
-SELECT
-    id,
-    email
-FROM organization.organization_mail_list
-WHERE organization_id = $1;
-
--- name: DeleteOrganizationById :exec
-DELETE FROM organization.organizations
-WHERE id = $1;
-
--- name: DeleteOrganizations :exec
-DELETE FROM organization.organizations;
-
--- name: DeleteOrganizationMailList :exec
-DELETE FROM organization.organization_mail_list
-WHERE id = $1;
-
-
-
--- name: UpdateOrganizationFreightConfig :exec
 -- name: UpdateOrganizationFreightConfig :exec
 INSERT INTO organization.freight_config
 (

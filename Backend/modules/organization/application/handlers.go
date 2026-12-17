@@ -8,7 +8,6 @@ import (
 	endpoints_organization "waterordersystem/GOBACKEND/modules/organization/api"
 	"waterordersystem/GOBACKEND/modules/organization/api/endpointsconnect"
 	endpoints_user "waterordersystem/GOBACKEND/modules/user/api"
-	common "waterordersystem/GOBACKEND/shared/api"
 	"waterordersystem/GOBACKEND/shared/infrastructure/middleware"
 	"waterordersystem/GOBACKEND/utils"
 
@@ -154,30 +153,30 @@ var TestStubs *testStubs = &testStubs{
 		// VerificationSession: &verificationSession,
 	},
 	CreateOrganization: endpoints_organization.CreateOrganizationCommand{
-		OrganizationName: "Test Organization",
-		Address:          "123 Test Ave.",
-		Phone:            "+18765555555",
-		Email:            "otsurfer7@gmail.com",
-		Country:          common.CountryCodeAlpha3_JAM,
-		Currency:         common.Currency_JMD,
-		DutyFreeKm:       12.0,
+		// OrganizationName: "Test Organization",
+		// Address:          "123 Test Ave.",
+		// Phone:            "+18765555555",
+		// Email:            "otsurfer7@gmail.com",
+		// Country:          common.CountryCodeAlpha3_JAM,
+		// Currency:         common.Currency_JMD,
+		// DutyFreeKm:       12.0,
 		// FreightConfig: &endpoints_organization.CreateOrganizationCommand_FreightConfig{
 		// 	MinimumJobCost: 8000,
 		// 	IsEnabled:      true,
 		// },
-		PaypalMerchantDetails: &endpoints_organization.PaypalMerchantDetails{
-			SubscriptionId: "test",
-		},
-		BankAccountDetails: []*endpoints_organization.CreateOrganizationCommand_BankAccountConfig{
-			&endpoints_organization.CreateOrganizationCommand_BankAccountConfig{
-				Bank:             "National Commercial Bank Jamaica",
-				Branch:           "UWI Mona",
-				AccountName:      "John Doe",
-				AccountNumber:    "123456789",
-				AccountType:      endpoints_organization.CreateOrganizationCommand_BankAccountConfig_SAVINGS,
-				AccountOwnership: endpoints_organization.CreateOrganizationCommand_BankAccountConfig_BUSINESS,
-			},
-		},
+		// PaypalMerchantDetails: &endpoints_organization.PaypalMerchantDetails{
+		// 	SubscriptionId: "test",
+		// },
+		// BankAccountDetails: []*endpoints_organization.CreateOrganizationCommand_BankAccountConfig{
+		// 	&endpoints_organization.CreateOrganizationCommand_BankAccountConfig{
+		// 		Bank:             "National Commercial Bank Jamaica",
+		// 		Branch:           "UWI Mona",
+		// 		AccountName:      "John Doe",
+		// 		AccountNumber:    "123456789",
+		// 		AccountType:      endpoints_organization.CreateOrganizationCommand_BankAccountConfig_SAVINGS,
+		// 		AccountOwnership: endpoints_organization.CreateOrganizationCommand_BankAccountConfig_BUSINESS,
+		// 	},
+		// },
 		// SupportedOrder: []endpoints_organization.SupportedOrder{
 		// 	endpoints_organization.SupportedOrder_FREIGHT,
 		// },

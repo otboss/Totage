@@ -21,6 +21,7 @@ export const Assets = Object.freeze({
         eggs: "assets/eggs.png",
         ice: "assets/ice.png",
         gasCylinder: "assets/gas-cylinder.png",
+        storefront: "assets/storefront.svg",
         
         truckCargoSmail: "assets/truck_cargo_small.png",
         truckCargoLarge: "assets/truck_cargo_large.png",

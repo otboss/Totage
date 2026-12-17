@@ -6,7 +6,7 @@ export const environment = Object.freeze({
     baseUrl: "<< TODO: PRODUCTION BACKEND URL >>" 
   }),
   googleWebAuthConfig: {
-    clientId: "110285512027-tqjlq4chjt0tghsb3tlrp4nh6elq9g2t.apps.googleusercontent.com",
+    clientId: "759905824764-64f1h5kvemnivgaistfs1j4h054h7i43.apps.googleusercontent.com",
     redirectUrl: "<< TODO: PRODUCTION FRONTEND URL >>"
   }
 });

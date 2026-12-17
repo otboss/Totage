@@ -6,6 +6,7 @@ import { AddEditBitcoinComponent } from './add-edit-bitcoin/add-edit-bitcoin.com
 import { AddEditBitcoinLightningComponent } from './add-edit-bitcoin-lightning/add-edit-bitcoin-lightning.component';
 import { AddEditPaypalComponent } from './add-edit-paypal/add-edit-paypal.component';
 import { PaymentMethod } from 'src/app/shared/services/client/shared/api/payment_method_pb';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-add-edit-order-payment-method',
@@ -21,9 +22,13 @@ export class AddEditOrderPaymentMethodPage implements OnInit {
   paymentMethod = PaymentMethod
   readonly dashboardPage: string = AppRoutes.Dashboard()
 
-  constructor() { }
+  constructor(
+    private router: Router,
+  ) { }
 
   ngOnInit() {
+      const navigation = this.router.currentNavigation();
+      this.selectedPaymentMethod = <PaymentMethod>navigation?.extras?.state?.selectedPaymentMethod ?? null
   }
 
 }

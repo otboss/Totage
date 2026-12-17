@@ -2,18 +2,20 @@ package application
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
-	"fmt"
-	"net/http"
+	"log"
 	"strings"
 	"time"
 	endpoints "waterordersystem/GOBACKEND/modules/organization/api"
 	db_organization "waterordersystem/GOBACKEND/modules/organization/infrastructure"
+	db_shared "waterordersystem/GOBACKEND/shared/infrastructure"
+	"waterordersystem/GOBACKEND/shared/infrastructure/clients"
 	"waterordersystem/GOBACKEND/utils"
 
-	"github.com/PuerkitoBio/goquery"
+	"github.com/google/uuid"
+
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgtype"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"connectrpc.com/connect"
@@ -33,22 +35,9 @@ func (s *Handlers) AddInstagramHandleHandler(
 		return nil, errors.New("invalid authorization token provided")
 	}
 
-	account, err := db_organization.Query.GetAccountByUserIdAndOrganizationId(ctx, db_organization.GetAccountByUserIdAndOrganizationIdParams{
-		UserID:         claims.UserID,
-		OrganizationID: req.Msg.OrganizationId,
-	})
-	if err != nil {
-		return nil, connect.NewError(
-			connect.CodeInternal,
-			errors.New("internal server error"),
-		)
-	}
+	// TODO: Check if is admin
 
-	if account.IsAdmin == false {
-		return nil, errors.New("not permitted")
-	}
-
-	instagramHandleVerification, err := db_organization.Query.GetInstagramHandleVerificationByOrganizationId(ctx, account.OrganizationID)
+	instagramHandleVerification, err := db_organization.Query.GetInstagramHandleVerificationByUserId(ctx, claims.UserID)
 	if err != nil && err != pgx.ErrNoRows {
 		return nil, connect.NewError(
 			connect.CodeInternal,
@@ -61,8 +50,20 @@ func (s *Handlers) AddInstagramHandleHandler(
 	expirationTimestampProto := timestamppb.New(expirationTime)
 
 	if err == pgx.ErrNoRows || isCurrentTimeBeforeExpiration == false {
+
+		verificationSession, err := db_shared.Query.CreateVerificationSession(ctx)
+		if err != nil {
+			return nil, connect.NewError(
+				connect.CodeInternal,
+				errors.New("internal server error"),
+			)
+		}
+
 		// FORCE START NEW VERIFICATION SESSION
-		instagramHandleVerification, err := db_organization.Query.CreateInstagramHandleVerification(ctx, account.OrganizationID)
+		_, err = db_organization.Query.CreateInstagramHandleVerification(ctx, db_organization.CreateInstagramHandleVerificationParams{
+			UserID:             claims.UserID,
+			VerificationCodeID: verificationSession.ID,
+		})
 		if err != nil {
 			return nil, connect.NewError(
 				connect.CodeInternal,
@@ -74,10 +75,10 @@ func (s *Handlers) AddInstagramHandleHandler(
 		expirationTimeProto := timestamppb.New(expirationTime)
 
 		return connect.NewResponse(&endpoints.AddInstagramHandleResponse{
-			VerificationCode:         instagramHandleVerification.InstagramHandleVerificationCode,
-			IsVerificationSuccessful: false,
-			FailedAttempts:           0,
-			VerificationEndTime:      expirationTimeProto,
+			VerificationCode:    verificationSession.VerificationCodeUuid.String(),
+			SuccessToken:        nil,
+			FailedAttempts:      0,
+			VerificationEndTime: expirationTimeProto,
 		}), nil
 	}
 
@@ -90,14 +91,14 @@ func (s *Handlers) AddInstagramHandleHandler(
 
 	if req.Msg.InstagramHandle == nil && isCurrentTimeBeforeExpiration == true {
 		return connect.NewResponse(&endpoints.AddInstagramHandleResponse{
-			VerificationCode:         instagramHandleVerification.InstagramHandleVerificationCode,
-			IsVerificationSuccessful: false,
-			FailedAttempts:           int64(instagramHandleVerification.FailedAttempts),
-			VerificationEndTime:      expirationTimestampProto,
+			VerificationCode:    instagramHandleVerification.VerificationCodeUuid.String(),
+			FailedAttempts:      int64(instagramHandleVerification.FailedAttempts),
+			VerificationEndTime: expirationTimestampProto,
+			SuccessToken:        nil,
 		}), nil
 	}
 
-	bio, avatarUrl, err := getInstagramBioAndAvatar(*req.Msg.InstagramHandle)
+	pageInfo, err := clients.MetaGraphApi.GetInstagramProfileHTTP(ctx, *req.Msg.InstagramHandle)
 	if err != nil {
 		return nil, connect.NewError(
 			connect.CodeInternal,
@@ -105,7 +106,7 @@ func (s *Handlers) AddInstagramHandleHandler(
 		)
 	}
 
-	isVerificationSuccessful := strings.Contains(bio, instagramHandleVerification.InstagramHandleVerificationCode)
+	isVerificationSuccessful := strings.Contains(*pageInfo.Biography, instagramHandleVerification.VerificationCodeUuid.String())
 
 	if isVerificationSuccessful == false {
 		err = db_organization.Query.IncrementInstagramHandleVerificationFailedAttempt(ctx, instagramHandleVerification.ID)
@@ -117,21 +118,29 @@ func (s *Handlers) AddInstagramHandleHandler(
 		}
 
 		return connect.NewResponse(&endpoints.AddInstagramHandleResponse{
-			VerificationCode:         instagramHandleVerification.InstagramHandleVerificationCode,
-			IsVerificationSuccessful: false,
-			FailedAttempts:           int64(instagramHandleVerification.FailedAttempts + 1),
-			VerificationEndTime:      expirationTimestampProto,
+			VerificationCode:    instagramHandleVerification.VerificationCodeUuid.String(),
+			FailedAttempts:      int64(instagramHandleVerification.FailedAttempts + 1),
+			VerificationEndTime: expirationTimestampProto,
+			SuccessToken:        nil,
 		}), nil
 	}
 
-	err = db_organization.Query.UpdateInstagramHandleAndAvatarUrl(ctx, db_organization.UpdateInstagramHandleAndAvatarUrlParams{
-		InstagramHandle: *req.Msg.InstagramHandle,
-		AvatarUrl: pgtype.Text{
-			String: avatarUrl,
-			Valid:  true,
-		},
-		OrganizationID: req.Msg.OrganizationId,
-	})
+	successToken := endpoints.SuccessToken{
+		UserId:               claims.UserID,
+		Handle:               *req.Msg.InstagramHandle,
+		Salt:                 uuid.New().String(),
+		VerificationCodeUuid: instagramHandleVerification.VerificationCodeUuid.String(),
+	}
+
+	successTokenJsonBytes, err := json.Marshal(&successToken)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Convert bytes to string
+	successTokenJson := string(successTokenJsonBytes)
+
+	successTokenEncrypted, err := utils.AES.Encrypt(utils.Env.ENC_KEY, successTokenJson)
 	if err != nil {
 		return nil, connect.NewError(
 			connect.CodeInternal,
@@ -139,11 +148,19 @@ func (s *Handlers) AddInstagramHandleHandler(
 		)
 	}
 
+	// err = db_organization.Query.DeleteInstagramVerificationAttemptByUserId(ctx, claims.UserID)
+	// if err != nil {
+	// 	return nil, connect.NewError(
+	// 		connect.CodeInternal,
+	// 		errors.New("internal server error"),
+	// 	)
+	// }
+
 	return connect.NewResponse(&endpoints.AddInstagramHandleResponse{
-		VerificationCode:         instagramHandleVerification.InstagramHandleVerificationCode,
-		IsVerificationSuccessful: isVerificationSuccessful,
-		FailedAttempts:           int64(instagramHandleVerification.FailedAttempts),
-		VerificationEndTime:      expirationTimestampProto,
+		VerificationCode:    instagramHandleVerification.VerificationCodeUuid.String(),
+		FailedAttempts:      int64(instagramHandleVerification.FailedAttempts),
+		SuccessToken:        &successTokenEncrypted,
+		VerificationEndTime: expirationTimestampProto,
 	}), nil
 }
 
@@ -154,45 +171,49 @@ func (s *Handlers) AddInstagramHandleHandler(
 //
 //
 
-func getInstagramBioAndAvatar(username string) (string, string, error) {
+// func getInstagramBioAndAvatar(username string) (string, string, error) {
+// 	return "", "", nil
+// }
 
-	// Fixed the URL formatting
-	url := fmt.Sprintf("https://www.instagram.com/%s", username)
+// func getInstagramBioAndAvatar(username string) (string, string, error) {
 
-	client := &http.Client{}
-	req, _ := http.NewRequest("GET", url, nil)
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36")
+// 	// Fixed the URL formatting
+// 	url := fmt.Sprintf("https://www.instagram.com/%s", username)
 
-	resp, err := client.Do(req)
-	if err != nil {
-		return "", "", err
-	}
-	defer resp.Body.Close()
+// 	client := &http.Client{}
+// 	req, _ := http.NewRequest("GET", url, nil)
+// 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36")
 
-	doc, err := goquery.NewDocumentFromReader(resp.Body)
-	if err != nil {
-		return "", "", err
-	}
+// 	resp, err := client.Do(req)
+// 	if err != nil {
+// 		return "", "", err
+// 	}
+// 	defer resp.Body.Close()
 
-	// 1. Extract the Bio from the description meta tag
-	bioContent, bioExists := doc.Find("meta[name='description']").Attr("content")
-	if !bioExists {
-		return "", "", fmt.Errorf("could not find meta description tag")
-	}
+// 	doc, err := goquery.NewDocumentFromReader(resp.Body)
+// 	if err != nil {
+// 		return "", "", err
+// 	}
 
-	const marker = "on Instagram: "
-	parts := strings.Split(bioContent, marker)
-	bio := ""
-	if len(parts) >= 2 {
-		bio = strings.TrimSpace(parts[1])
-	}
+// 	// 1. Extract the Bio from the description meta tag
+// 	bioContent, bioExists := doc.Find("meta[name='description']").Attr("content")
+// 	if !bioExists {
+// 		return "", "", fmt.Errorf("could not find meta description tag")
+// 	}
 
-	// 2. Extract the Avatar URL from the og:image meta tag
-	avatarURL, avatarExists := doc.Find("meta[property='og:image']").Attr("content")
-	if !avatarExists {
-		// Fallback: some pages might use name instead of property
-		avatarURL, _ = doc.Find("meta[name='og:image']").Attr("content")
-	}
+// 	const marker = "on Instagram: "
+// 	parts := strings.Split(bioContent, marker)
+// 	bio := ""
+// 	if len(parts) >= 2 {
+// 		bio = strings.TrimSpace(parts[1])
+// 	}
 
-	return bio, avatarURL, nil
-}
+// 	// 2. Extract the Avatar URL from the og:image meta tag
+// 	avatarURL, avatarExists := doc.Find("meta[property='og:image']").Attr("content")
+// 	if !avatarExists {
+// 		// Fallback: some pages might use name instead of property
+// 		avatarURL, _ = doc.Find("meta[name='og:image']").Attr("content")
+// 	}
+
+// 	return bio, avatarURL, nil
+// }

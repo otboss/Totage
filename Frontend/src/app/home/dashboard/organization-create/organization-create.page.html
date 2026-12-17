@@ -8,216 +8,448 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <form #form (submit)="onSubmit()">
     <div class="swiper-container">
-      <swiper-container #swiper space-between="30" slides-per-view="1" class="swiper-no-swiping" auto-height="true" slides-per-view="1">
+      <app-stepper
+        [steps]="steps"
+        [currentStep]="currentStep()"
+        (stepChange)="goToSlide($event)"
+        color="primary"
+      />
+      <!-- <swiper-container #swiper space-between="30" slides-per-view="1" class="swiper-no-swiping" auto-height="false" slides-per-view="1" (swiperslidechange)="onSlideChange($event)"> -->
+      <swiper-container #swiper space-between="30" slides-per-view="1" auto-height="false" slides-per-view="1" (swiperslidechange)="onSlideChange($event)">
         <swiper-slide>
-          <div class="swiper-slide-inner-container">
-            <ion-grid>
+          <div class="search-slide-container">
+            <div class="search-slide-searchbar-container">
+              <ion-searchbar
+                placeholder="Search Your Business"
+                debounce="1500"
+                [value]="searchPlacesQuery()"
+                (ionInput)="onSearchInput($event)"
+              >
+              </ion-searchbar>
+            </div>
 
-              <ion-row>
-                <ion-input 
-                  #organizationNameField 
-                  fill="outline" 
-                  label="Organization Name" 
-                  labelPlacement="floating" 
-                  [errorText]="formErrors().organizationName"
-                  (keyup)="updateForm('organizationName',  organizationNameField.value.toString())"
-                  [class.ion-touched]="isSubmitAttempted && formErrors().organizationName"
-                  [class.ion-invalid]="isSubmitAttempted && formErrors().organizationName"
-                  (ionBlur)="formErrors().organizationName && showFieldErrors($event.target)">
-                </ion-input>
-              </ion-row>
+            @if(searchPlacesResult == null)
+            {
+              <div class="empty-results-state">
+                @if(isSearchingPlaces){
+                  <ion-spinner class="searching-icon" name="dots"></ion-spinner>
+                }
+                @else{
+                  <ion-icon 
+                    [src]="storefrontIcon" 
+                    class="storefront-icon"
+                    aria-hidden="true"
+                  ></ion-icon>
 
-              <ion-row>
-                <ion-input 
-                  #addressField 
-                  fill="outline" 
-                  label="Address" 
-                  labelPlacement="floating" 
-                  [errorText]="formErrors().address"
-                  (keyup)="updateForm('address',  addressField.value.toString())"
-                  [class.ion-touched]="isSubmitAttempted && formErrors().address"
-                  [class.ion-invalid]="isSubmitAttempted && formErrors().address"
-                  (ionBlur)="formErrors().address && showFieldErrors($event.target)">
-                </ion-input>
-              </ion-row>
+                  <h3 class="empty-title">Search results will appear here</h3>
+                  
+                  <p class="empty-subtitle">
+                    Type your business name above to find and connect your registered Google Business Profile.
+                  </p>
+                }
+              </div>
+            }
+            @else {
+            <div class="search-results-list">
+              @for (business of searchPlacesResult.placesResults; track business.id) {
+                <ion-card 
+                  class="business-result-card" 
+                  button="true" 
+                  (click)="selectPlace(business)" 
+                >
+                  <div class="card-inner">
+                    <!-- Left Storefront Icon -->
+                    <ion-icon 
+                      [src]="storefrontIcon" 
+                      class="result-shop-icon" 
+                      aria-hidden="true"
+                    ></ion-icon>
 
-              <ion-row>
-                <ion-select 
-                  #countryField 
-                  label="Country" 
-                  label-placement="floating" 
-                  fill="outline" 
-                  interface="popover"
-                  [errorText]="formErrors().country"
-                  (ionChange)="updateForm('country',  $event.detail.value.toString())"
-                  [class.ion-touched]="isSubmitAttempted && formErrors().country"
-                  [class.ion-invalid]="isSubmitAttempted && formErrors().country"
-                  (ionBlur)="formErrors().dutyFreeKm && showFieldErrors($event.target)">
-                  @for(country of countryValues; track $index){
-                    <ion-select-option [value]="country">{{countryCodeToNameMap[country]}}</ion-select-option>
-                  }
-                </ion-select>
-              </ion-row>
+                    <!-- Middle Business Info -->
+                    <div class="business-details">
+                      <h3 class="business-name">{{ business.displayName }}</h3>
+                      <p class="business-address">{{ business.address }}</p>
+                    </div>
 
-              <ion-row>
-                <ion-select 
-                  #currencyField 
-                  label="Currency" 
-                  label-placement="floating" 
-                  fill="outline" 
-                  interface="popover"
-                  [errorText]="formErrors().currency"
-                  (ionChange)="updateForm('currency',  $event.detail.value.toString())"
-                  [class.ion-touched]="isSubmitAttempted && formErrors().currency"
-                  [class.ion-invalid]="isSubmitAttempted && formErrors().currency"
-                  (ionBlur)="formErrors().dutyFreeKm && showFieldErrors($event.target)">
-                  @for(currency of currencyOptions; track $index){
-                    <ion-select-option [value]="currency">{{ currency }}</ion-select-option>
-                  }
-                </ion-select>
-              </ion-row>
+                    <!-- Right Chevron -->
+                    <ion-icon 
+                      name="chevron-forward" 
+                      class="result-chevron" 
+                      aria-hidden="true"
+                    ></ion-icon>
+                  </div>
+                </ion-card>
+              }
+            </div>
+            }
 
-              <ion-row>
-                <ion-input 
-                  #phoneField 
-                  fill="outline" 
-                  label="Phone" 
-                  labelPlacement="floating" 
-                  [errorText]="formErrors().phone"
-                  (keyup)="updateForm('phone',  phoneField.value.toString())"
-                  [class.ion-touched]="isSubmitAttempted && formErrors().phone"
-                  [class.ion-invalid]="isSubmitAttempted && formErrors().phone"
-                  (ionBlur)="formErrors().phone && showFieldErrors($event.target)">
-                </ion-input>
-              </ion-row>
-
-              <ion-row>
-                <ion-input 
-                  #emailField 
-                  fill="outline" 
-                  label="Email" 
-                  labelPlacement="floating" 
-                  [errorText]="formErrors().email"
-                  (keyup)="updateForm('email',  emailField.value.toString())"
-                  [class.ion-touched]="isSubmitAttempted && formErrors().email"
-                  [class.ion-invalid]="isSubmitAttempted && formErrors().email"
-                  (ionBlur)="formErrors().email && showFieldErrors($event.target)">
-                </ion-input>
-              </ion-row>
-
-              <ion-row>
-                <ion-input 
-                  #dutyFreeKmField 
-                  fill="outline" 
-                  label="Duty Free Km" 
-                  labelPlacement="floating" 
-                  [errorText]="formErrors().dutyFreeKm"
-                  (keyup)="updateForm('dutyFreeKm',  Number(dutyFreeKmField.value.toString()))"
-                  [class.ion-touched]="isSubmitAttempted && formErrors().dutyFreeKm"
-                  [class.ion-invalid]="isSubmitAttempted && formErrors().dutyFreeKm"
-                  (ionBlur)="formErrors().dutyFreeKm && showFieldErrors($event.target)">
-                </ion-input>
-              </ion-row>
-
-              <ion-row>
-                <ion-button fill="solid" expand="block" type="submit" (click)="goToNextSlide(true)">Next</ion-button>
-              </ion-row>
-
-            </ion-grid>
           </div>
         </swiper-slide>
-        <swiper-slide>
-          <div class="swiper-slide-inner-container">
-            <h4>Connect Instagram</h4>
 
-            <ion-grid>
+
+        <swiper-slide>
+          <ion-grid>
+            @if(placeVerificationCode == null && errorFetchingPlaceVerificationCode == false){
               <ion-row>
-                <ion-input 
-                  #instagramHandle 
-                  fill="outline" 
-                  label="Instagram Handle"
-                  labelPlacement="floating" 
-                  [errorText]="formErrors().dutyFreeKm"
-                  (keyup)="updateForm('dutyFreeKm',  Number(dutyFreeKmField.value.toString()))"
-                  [class.ion-touched]="isSubmitAttempted && formErrors().dutyFreeKm"
-                  [class.ion-invalid]="isSubmitAttempted && formErrors().dutyFreeKm"
-                  (ionBlur)="formErrors().dutyFreeKm && showFieldErrors($event.target)"
-                  [disabled]="instagramVerificationCode !== null">
-                </ion-input>
+                <ion-spinner class="searching-icon" name="dots"></ion-spinner>
               </ion-row>
+            }
+            @else if(placeVerificationCode == null && errorFetchingPlaceVerificationCode == true){
               <ion-row>
-                <div class="verification-details-row">
-                  <span>Paste the code below into the page bio</span>
-                  <div class="verification-code-container">
-                    <div>
-                      <!-- <ion-icon name="copy-outline" color="primary"></ion-icon> -->
-                    </div>
-                    <div>
-                      <span>bd484183-f3bc-4b32-8907-e42fff296c94</span>
+                please try again later
+              </ion-row>
+            }
+            @else {
+              <ion-row>
+                <ion-col size="12" class="place-verification-container">
+
+                  <ion-card 
+                    class="business-result-card" 
+                  >
+                  <div class="card-inner">
+                    <!-- Left Storefront Icon -->
+                    <ion-icon 
+                      [src]="storefrontIcon" 
+                      class="result-shop-icon" 
+                      aria-hidden="true"
+                    ></ion-icon>
+
+                    <!-- Middle Business Info -->
+                    <div class="business-details">
+                      <h3 class="business-name">{{ selectedPlace.displayName }}</h3>
+                      <p class="business-address">{{ selectedPlace.address }}</p>
+                      <div class="selected-badge">
+                        <ion-icon name="checkmark-circle" color="success" aria-hidden="true"></ion-icon>
+                        <span>Selected</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </ion-row>
-              <!-- @if(instagramVerificationCode !== null)
-              { -->
-                
-                
-              <!-- } -->
-              <ion-row>
-                <ion-button fill="solid" expand="block" type="submit" (click)="goToNextSlide(true)">Next</ion-button>
-              </ion-row>
+                </ion-card>
 
-            </ion-grid>
-          </div>
+                  @if(selectedPlace.websiteUrl === ""){                    
+                    <div class="step-copy">
+                      <h2 class="step-title">Add Your Business Website</h2>
+                      <p class="step-description">
+                        This Google Business Profile doesn't have a website listed yet. Enter your
+                        website below to generate your verification link, then add it to your
+                        Google Business Profile.
+                      </p>
+                    </div>
+                    
+                    <ion-input 
+                      #businessWebsiteUrlField 
+                      fill="outline" 
+                      label="Business Website URL" 
+                      labelPlacement="stacked"
+                      type="url"
+                      inputmode="url"
+                      [value]="placeWebsite()"
+                      (ionInput)="placeWebsite.set($event.target.value?.toString() ?? '')"
+                      [class.ion-invalid]="placeWebsite().length > 0 && !isWebsiteValid()"
+                      [class.ion-touched]="placeWebsite().length > 0"
+                      placeholder="eg. https://yourbusiness.com">
+                    </ion-input>
+  
+                    <ion-button fill="solid" expand="block" [disabled]="!isWebsiteValid()" (click)="selectedPlace.websiteUrl = placeWebsite()">Next</ion-button>
+                  }
+                  @else {
+                    @if(isFetchingPlaceVerificationCode) {
+                      <ion-spinner class="searching-icon" name="dots"></ion-spinner>
+                    }
+                    @else if (errorFetchingPlaceVerificationCode) {
+                      <div>
+                        <h3>Error Occurred</h3>
+      
+                        <p>
+                          An error occurred while fetching your verification code
+                        </p>
+
+                        <ion-button fill="solid" expand="block" (click)="getPlaceVerificationToken()">Retry</ion-button>
+                      </div>
+                    }
+                    @else {
+                      <div>
+                        <h3>Verify Ownership</h3>
+      
+                        <div>
+                          <ol class="verification-steps">
+                            <li class="verification-step-item">
+                              <span class="step-badge">1</span>
+                              <span class="step-text">Copy the verification URL below</span>
+                            </li>
+
+                            <li class="verification-step-item">
+                              <span class="step-badge">2</span>
+                              <span class="step-text">Paste it as your website in Google Business Profile</span>
+                            </li>
+
+                            <li class="verification-step-item">
+                              <span class="step-badge">3</span>
+                              <span class="step-text">Tap <strong>Verify</strong> to confirm ownership</span>
+                            </li>
+                          </ol>
+                        </div>
+                      </div>
+
+                      <div class="verification-url-field">
+                        <label class="field-label" for="verification-url-input">
+                          Business Verification URL
+                        </label>
+
+                        <div class="url-copy-box">
+                          <span id="verification-url-input" class="url-text">
+                            {{ generatePlaceVerificationUrl() }}
+                          </span>
+
+                          <button
+                            type="button"
+                            class="copy-btn"
+                            [class.copied]="placeVerificationUrlCopied()"
+                            [cdkCopyToClipboard]="generatePlaceVerificationUrl()" 
+                            (cdkCopyToClipboardCopied)="onCopiedToClipboard()"
+                            aria-label="Copy verification URL"
+                          >
+                            <ion-icon
+                              [name]="placeVerificationUrlCopied() ? 'checkmark-outline' : 'copy-outline'"
+                              aria-hidden="true"
+                            ></ion-icon>
+                            <span>{{ placeVerificationUrlCopied() ? 'Copied' : 'Copy' }}</span>
+                          </button>
+                        </div>
+                      </div>
+    
+                      <div class="place-verification-action-buttons">
+                        <ion-button fill="solid" expand="block" [disabled]="!isWebsiteValid() || isVerifyingPlace" (click)="verifyPlace(selectedPlace.id)">Verity</ion-button>
+                        <ion-button
+                          expand="block"
+                          fill="outline"
+                          class="gbp-external-btn"
+                          href="https://business.google.com/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <ion-icon slot="start" name="logo-google" aria-hidden="true"></ion-icon>
+                          <span>Open Google Business Profile</span>
+                          <ion-icon slot="end" name="open-outline" class="external-arrow" aria-hidden="true"></ion-icon>
+                        </ion-button>
+                      </div>
+                    }
+                  }
+                </ion-col>
+              </ion-row>
+            }
+          </ion-grid>
         </swiper-slide>
+
         <swiper-slide>
-          <div class="swiper-slide-inner-container">
-            <h4>Connect Google Business</h4>
+          <h3>Add Instagram (Optional)</h3>
 
-            <ion-grid>
-              <ion-row>
-                <ion-input 
-                  #instagramHandle 
-                  fill="outline" 
-                  label="Google Maps Business Link"
-                  labelPlacement="floating" 
-                  [errorText]="formErrors().dutyFreeKm"
-                  (keyup)="updateForm('dutyFreeKm',  Number(dutyFreeKmField.value.toString()))"
-                  [class.ion-touched]="isSubmitAttempted && formErrors().dutyFreeKm"
-                  [class.ion-invalid]="isSubmitAttempted && formErrors().dutyFreeKm"
-                  (ionBlur)="formErrors().dutyFreeKm && showFieldErrors($event.target)"
-                  [disabled]="instagramVerificationCode !== null">
-                </ion-input>
-              </ion-row>
-              <ion-row>
-                <div class="verification-details-row">
-                  <span>Paste the code below into the description</span>
-                  <div class="verification-code-container">
-                    <div>
-                      <!-- <ion-icon name="copy-outline" color="primary"></ion-icon> -->
-                    </div>
-                    <div>
-                      <span>bd484183-f3bc-4b32-8907-e42fff296c94</span>
-                    </div>
-                  </div>
-                </div>
-              </ion-row>
-              <!-- @if(instagramVerificationCode !== null)
-              { -->
-                
-                
-              <!-- } -->
-              <ion-row>
-                <ion-button fill="solid" expand="block" type="submit" (click)="goToNextSlide(true)">Next</ion-button>
-              </ion-row>
+          <div>
+            <ol class="verification-steps">
+              <li class="verification-step-item">
+                <span class="step-badge">1</span>
+                <span class="step-text">Enter your business Instagram username below</span>
+              </li>
 
-            </ion-grid>
+              <li class="verification-step-item">
+                <span class="step-badge">2</span>
+                <span class="step-text">Copy the verification code</span>
+              </li>
+
+              <li class="verification-step-item">
+                <span class="step-badge">3</span>
+                <span class="step-text">Paste it anywhere in your business Instagram bio and save</span>
+              </li>
+
+              <li class="verification-step-item">
+                <span class="step-badge">4</span>
+                <span class="step-text">Tap <strong>Verify</strong> to confirm ownership</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="instagram-input-field">
+            <label class="field-label" for="instagram-handle-input">
+              Instagram Username or Profile URL
+            </label>
+
+            <div class="input-wrapper">
+              <ion-icon 
+                name="logo-instagram" 
+                class="input-prefix-icon" 
+                aria-hidden="true"
+              ></ion-icon>
+
+              <ion-input
+                #instagramHandleInput
+                id="instagram-handle-input"
+                type="text"
+                inputmode="url"
+                placeholder="@yourbusiness or https://instagram.com"
+                clearInput="true"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                (keyup)="instagramHandle = extractInstagramUsername(`${instagramHandleInput.value}`)"
+              ></ion-input>
+            </div>
+          </div>
+
+          <div class="verification-url-field">
+            <label class="field-label" for="verification-url-input">
+              Instagram Verification Code
+            </label>
+
+            <div class="url-copy-box">
+              <span id="verification-url-input" class="url-text">
+                {{ instagramVerificationCode }}
+              </span>
+
+              <button
+                type="button"
+                class="copy-btn"
+                [class.copied]="placeVerificationUrlCopied()"
+                [cdkCopyToClipboard]="generatePlaceVerificationUrl()" 
+                (cdkCopyToClipboardCopied)="onCopiedToClipboard()"
+                aria-label="Copy instagral verification code"
+              >
+                <ion-icon
+                  [name]="placeVerificationUrlCopied() ? 'checkmark-outline' : 'copy-outline'"
+                  aria-hidden="true"
+                ></ion-icon>
+                <span>{{ placeVerificationUrlCopied() ? 'Copied' : 'Copy' }}</span>
+              </button>
+            </div>
+
+            <div class="place-verification-action-buttons">
+              <ion-button fill="solid" expand="block" [disabled]="instagramHandle == ''">Verify And Link</ion-button>
+              <ion-button
+                expand="block"
+                fill="outline"
+                class="instagram-external-btn"
+                [href]="'https://instagram.com/'+instagramHandle"
+                target="_blank"
+                rel="noopener noreferrer"
+                [disabled]="instagramHandle == ''"
+              >
+                <ion-icon slot="start" name="logo-instagram" aria-hidden="true"></ion-icon>
+                <span>Open Instagram</span>
+                <ion-icon slot="end" name="open-outline" class="external-arrow" aria-hidden="true"></ion-icon>
+              </ion-button>
+              <div class="skip-action-wrapper">
+                <ion-button
+                  fill="clear"
+                  class="skip-link-btn"
+                  (click)="skipInstagramVerification()"
+                >
+                  Skip for now
+                </ion-button>
+              </div>
+            </div>
           </div>
         </swiper-slide>
-        
+
+        <swiper-slide>
+          <div class="success-badge-wrapper" aria-hidden="true">
+            <div class="success-outer-ring">
+              <div class="success-inner-circle">
+                <ion-icon name="checkmark" class="success-check-icon"></ion-icon>
+              </div>
+            </div>
+          </div>
+
+          <div class="completion-header">
+            <h2 class="completion-title">Organization Created!</h2>
+            <p class="completion-subtitle">
+              Your business profile has been verified and is ready to manage.
+            </p>
+          </div>
+
+          <ion-card class="org-summary-card">
+            <!-- Top Business Header Row -->
+            <div class="summary-header">
+              <div class="summary-avatar">
+                <ion-icon [src]="storefrontIcon" aria-hidden="true"></ion-icon>
+              </div>
+
+              <div class="summary-business-info">
+                <h3 class="summary-business-name">{{ selectedPlace?.displayName ?? "" }}</h3>
+                <p class="summary-business-address">{{ selectedPlace?.address ?? "" }}</p>
+              </div>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <!-- Verification & Linked Status Rows -->
+            <div class="summary-status-list">
+              <!-- Row 1: Google Business Profile -->
+              <div class="status-row">
+                <ion-icon 
+                  name="checkmark-circle" 
+                  class="status-check-icon" 
+                  aria-hidden="true"
+                ></ion-icon>
+
+                <div class="status-text">
+                  <span class="status-title">Google Business Verified</span>
+                  <span class="status-subtitle">Google Business Verification</span>
+                </div>
+
+                <ion-icon 
+                  name="logo-google" 
+                  class="status-platform-icon" 
+                  aria-hidden="true"
+                ></ion-icon>
+              </div>
+
+              <!-- Row 2: Instagram (Handles both Linked & Skipped states) -->
+              <div class="status-row" [class.skipped]="!instagramHandle">
+                <ion-icon
+                  [name]="instagramHandle ? 'checkmark-circle' : 'ellipse-outline'"
+                  class="status-check-icon"
+                  aria-hidden="true"
+                ></ion-icon>
+
+                <div class="status-text">
+                  <span class="status-title">
+                    {{ instagramHandle ? 'Instagram Linked' : 'Instagram Not Linked' }}
+                  </span>
+                  <span class="status-subtitle">
+                    {{ instagramHandle ? '@' + instagramHandle : 'Skipped during setup' }}
+                  </span>
+                </div>
+
+                <ion-icon 
+                  name="logo-instagram" 
+                  class="status-platform-icon" 
+                  aria-hidden="true"
+                ></ion-icon>
+              </div>
+            </div>
+          </ion-card>
+
+          <div class="completion-actions">
+            <ion-button
+              expand="block"
+              class="primary-action-btn"
+              (click)="viewOrganizationProfile()"
+            >
+              View Organization Profile
+            </ion-button>
+
+            <div class="secondary-action-wrapper">
+              <ion-button
+                fill="clear"
+                class="secondary-link-btn"
+                (click)="goToDashboard()"
+              >
+                Back to Dashboard
+              </ion-button>
+            </div>
+          </div>
+        </swiper-slide>
+
       </swiper-container>  
     </div>
-  </form>
 </ion-content>

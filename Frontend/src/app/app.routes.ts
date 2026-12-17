@@ -49,21 +49,21 @@ export const routes: Routes = [
     loadComponent: () => import('./login/privacy-policy/privacy-policy.page').then( m => m.PrivacyPolicyPage)
   },
   {
-    path: AppRoutes.Organization(),
+    path: AppRoutes.Organization(null),
     canActivate: [AuthGuard],
     loadComponent: () => import('./home/dashboard/organization/organization.page').then( m => m.OrganizationPage)
   },
   {
-    path: AppRoutes.OrganizationSettings(),
+    path: AppRoutes.OrganizationSettings(null),
     loadComponent: () => import('./home/dashboard/organization/organization-settings/organization-settings.page').then( m => m.OrganizationSettingsPage)
   },
   {
-    path: AppRoutes.VehiclesCreate(),
+    path: AppRoutes.VehiclesCreate(null),
     canActivate: [AuthGuard],
     loadComponent: () => import('./home/dashboard/organization/add-edit-vehicle/add-edit-vehicle.page').then( m => m.AddEditVehiclePage)
   },
   {
-    path: AppRoutes.VehiclesEdit(),
+    path: AppRoutes.VehiclesEdit(null, null),
     canActivate: [AuthGuard],
     loadComponent: () => import('./home/dashboard/organization/add-edit-vehicle/add-edit-vehicle.page').then( m => m.AddEditVehiclePage)
   },
@@ -71,10 +71,24 @@ export const routes: Routes = [
     path: 'add-edit-account',
     loadComponent: () => import('./home/dashboard/organization/add-edit-account/add-edit-account.page').then( m => m.AddEditAccountPage)
   },
+  // {
+  //   path: 'add-edit-order-payment-method',
+  //   loadComponent: () => import('./home/dashboard/organization/add-edit-order-payment-method/add-edit-order-payment-method.page').then( m => m.AddEditOrderPaymentMethodPage)
+  // },
   {
-    path: 'add-edit-order-payment-method',
+    path: AppRoutes.PaymentMethodEditPaypal(null),
     loadComponent: () => import('./home/dashboard/organization/add-edit-order-payment-method/add-edit-order-payment-method.page').then( m => m.AddEditOrderPaymentMethodPage)
   },
+  {
+    path: AppRoutes.PaymentMethodEditBitcoin(null),
+    loadComponent: () => import('./home/dashboard/organization/add-edit-order-payment-method/add-edit-order-payment-method.page').then( m => m.AddEditOrderPaymentMethodPage)
+  },
+  {
+    path: AppRoutes.PaymentMethodEditBitcoinLightning(null),
+    loadComponent: () => import('./home/dashboard/organization/add-edit-order-payment-method/add-edit-order-payment-method.page').then( m => m.AddEditOrderPaymentMethodPage)
+  },
+
+
   {
     path: 'select-location',
     loadComponent: () => import('./shared/select-location/select-location.page').then( m => m.SelectLocationPage)
@@ -90,17 +104,17 @@ export const routes: Routes = [
     loadComponent: () => import('./home/dashboard/organization-create/organization-create.page').then( m => m.OrganizationCreatePage)
   },
   {
-    path: AppRoutes.OrganizationCreateAccount(),
+    path: AppRoutes.OrganizationCreateAccount(null),
     canActivate: [AuthGuard],
     loadComponent: () => import('./home/dashboard/organization/add-edit-account/add-edit-account.page').then( m => m.AddEditAccountPage),
   },
   {
-    path: AppRoutes.OrganizationEditAccount(),
+    path: AppRoutes.OrganizationEditAccount(null, null),
     canActivate: [AuthGuard],
     loadComponent: () => import('./home/dashboard/organization/add-edit-account/add-edit-account.page').then( m => m.AddEditAccountPage),
   },
   {
-    path: AppRoutes.OrganizationAddEditOrderType(),
+    path: AppRoutes.OrganizationAddEditOrderType(null),
     canActivate: [AuthGuard],
     loadComponent: () => import('./home/dashboard/organization/add-edit-order-type/add-edit-order-type.page').then( m => m.AddEditOrderTypePage)
   },

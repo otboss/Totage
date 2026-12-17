@@ -16,36 +16,36 @@ export namespace AppRoutes {
         return `dashboard`
     }
 
-    export const Organization = (): string => {
-        return `${Dashboard()}/organization/:organizationId`
+    export const Organization = (organizationId: string | null): string => {
+        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}`
     }
 
     // export const OrganizationAccount = (): string => {
     //     return `${Dashboard()}/organization/:id/accounts/:accountId`
     // }
 
-    export const OrganizationCreateAccount = (): string => {
-        return `${Dashboard()}/organization/:organizationId/accounts/create`
+    export const OrganizationCreateAccount = (organizationId: string | null): string => {
+        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/accounts/create`
     }
 
-    export const OrganizationEditAccount = (): string => {
-        return `${Dashboard()}/organization/:organizationId/accounts/:accountId`
+    export const OrganizationEditAccount = (organizationId: string | null, accountId: string | null): string => {
+        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/accounts/${accountId ? accountId : ':accountId'}`
     }
 
-    export const OrderType = (): string => {
-        return `${Dashboard()}/organization/:organizationId/order-type`
+    export const OrderType = (organizationId: string | null): string => {
+        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/order-type`
     }
 
-    export const OrganizationSettings = (): string => {
-        return `${Dashboard()}/organization/:id/settings`
+    export const OrganizationSettings = (organizationId: string | null): string => {
+        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/settings`
     }
 
     export const OrganizationsCreate = (): string => {
         return `${Dashboard()}/organizations/create`
     }
 
-        export const OrganizationAddEditOrderType = (): string => {
-        return `${Dashboard()}/organization/:organizationId/order-type`
+        export const OrganizationAddEditOrderType = (organizationId: string | null): string => {
+        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/order-type`
     }
 
     export const Orders = (): string => {
@@ -56,16 +56,28 @@ export namespace AppRoutes {
         return `${Home()}/orders/${orderId?.toString() ?? `:id`}`
     }
 
-    export const Vehicles = (): string => {
-        return `${Organization()}/vehicles`
+    export const Vehicles = (organizationId: string | null): string => {
+        return `${Organization(organizationId)}/vehicles`
     }
 
-    export const VehiclesCreate = (): string => {
-        return `${Organization()}/vehicles/create`
+    export const VehiclesCreate = (organizationId: string | null): string => {
+        return `${Organization(organizationId)}/vehicles/create`
     }
 
-    export const VehiclesEdit = (vehicleId?: BigInt): string => {
-        return `${Organization()}/vehicles/${vehicleId?.toString() ?? ':vehicleId'}`
+    export const VehiclesEdit = (organizationId: string | null, vehicleId: BigInt | null): string => {
+        return `${Organization(organizationId)}/vehicles/${vehicleId?.toString() ?? ':vehicleId'}`
+    }
+
+    export const PaymentMethodEditPaypal = (organizationId: string | null): string => {
+        return `${Organization(organizationId)}/payment-methods/paypal`
+    }
+
+    export const PaymentMethodEditBitcoin = (organizationId: string | null): string => {
+        return `${Organization(organizationId)}/payment-methods/bitcoin`
+    }
+
+    export const PaymentMethodEditBitcoinLightning = (organizationId: string | null): string => {
+        return `${Organization(organizationId)}/payment-methods/bitcoin-lightning`
     }
 
     export const Register = (): string => {

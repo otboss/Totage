@@ -7,9 +7,10 @@ import { add, businessOutline, closeOutline, exitOutline, homeOutline, hourglass
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppRoutes } from 'src/constants/AppRoutes';
 import { OrganizationService } from './organization.service';
-import { GetOrganizationsQuerySchema, GetOrganizationsResponse, GetOrganizationsResponse_Organization } from 'src/app/shared/services/client/modules/organization/api/organization_pb';
+import { GetOrganizationResponse, GetOrganizationsQuerySchema, GetOrganizationsResponse } from 'src/app/shared/services/client/modules/organization/api/organization_pb';
 import { create } from '@bufbuild/protobuf';
 import { GetOrderQuerySchema } from 'src/app/shared/services/client/modules/order/api/order_pb';
+import { Assets } from 'src/constants/Assets';
 
 @Component({
   selector: 'app-dashboard',
@@ -21,6 +22,7 @@ import { GetOrderQuerySchema } from 'src/app/shared/services/client/modules/orde
 })
 export class DashboardPage implements OnInit {
 
+  readonly storefrontIcon: string = Assets.Images.storefront
   isSearchActive: boolean = false
   organizations: GetOrganizationsResponse | undefined
   isFetchingOrganizations: boolean = false
@@ -53,9 +55,9 @@ export class DashboardPage implements OnInit {
     }
   }
 
-  goToOrganization(event: any, organization: GetOrganizationsResponse_Organization){
+  goToOrganization(event: any, organization: GetOrganizationResponse){
     this.router.navigateByUrl(
-      AppRoutes.Organization().replace(":organizationId", organization.organizationId.toString()), 
+      AppRoutes.Organization(organization.id.toString()), 
       {
         state: organization
       }

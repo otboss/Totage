@@ -85,13 +85,6 @@ func (s *Handlers) CreateRentalVehicleOrderHandler(
 		)
 	}
 
-	if organization.IsApproved == false {
-		return nil, connect.NewError(
-			connect.CodeInternal,
-			errors.New("internal server error"),
-		)
-	}
-
 	err = HelperFunctions.CheckOrganizationSubscription(ctx, organization)
 	if err != nil {
 		return nil, err
@@ -107,20 +100,6 @@ func (s *Handlers) CreateRentalVehicleOrderHandler(
 
 	if isRentalVehiclesEnabled == false {
 		return nil, errors.New("order type is not enabled for organization")
-	}
-
-	if organization.MaxOrderQueueSize.Valid == true {
-		incompleteOrderCount, err := db_order.Query.GetIncompleteOrderCountByOrganization(ctx, req.Msg.OrderDetails.OrganizationId)
-		if err != nil {
-			return nil, connect.NewError(
-				connect.CodeInternal,
-				errors.New("internal server error"),
-			)
-		}
-
-		if incompleteOrderCount >= int32(organization.MaxOrderQueueSize.Int16) {
-			return nil, errors.New("organization order queue is full")
-		}
 	}
 
 	scheduledRentals, err := db_order.Query.GetRentalVehicleByRentTimespan(ctx, db_order.GetRentalVehicleByRentTimespanParams{

@@ -24,13 +24,6 @@ func (s *Handlers) GetIrrigationWaterOrderTotalHandler(
 		)
 	}
 
-	if organization.IsApproved == false {
-		return nil, connect.NewError(
-			connect.CodeInternal,
-			errors.New("internal server error"),
-		)
-	}
-
 	err = HelperFunctions.CheckOrganizationSubscription(ctx, organization)
 	if err != nil {
 		return nil, err

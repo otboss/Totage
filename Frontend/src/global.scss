@@ -34,7 +34,7 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+// @import '@ionic/angular/css/palettes/dark.system.css'; // TODO: Re-enable dark theme
 
 
 
@@ -67,4 +67,10 @@ ion-input.error-color {
   --highlight-color-valid: #ff4961;   /* Valid state color */
   --highlight-color-invalid: #eb445a; /* Invalid state color */
   --border-color: #ff4961;
+}
+
+ion-modal.centered-dialog-modal {
+  --background: transparent;
+  --box-shadow: none;
+  --backdrop-opacity: 0.45;
 }

@@ -85,13 +85,6 @@ func (s *Handlers) CreatePotableWaterOrderHandler(
 		)
 	}
 
-	if organization.IsApproved == false {
-		return nil, connect.NewError(
-			connect.CodeInternal,
-			errors.New("internal server error"),
-		)
-	}
-
 	err = HelperFunctions.CheckOrganizationSubscription(ctx, organization)
 	if err != nil {
 		return nil, err
@@ -106,20 +99,6 @@ func (s *Handlers) CreatePotableWaterOrderHandler(
 			connect.CodeInternal,
 			errors.New("internal server error"),
 		)
-	}
-
-	if organization.MaxOrderQueueSize.Valid == true {
-		incompleteOrderCount, err := db_order.Query.GetIncompleteOrderCountByOrganization(ctx, req.Msg.OrderDetails.OrganizationId)
-		if err != nil {
-			return nil, connect.NewError(
-				connect.CodeInternal,
-				errors.New("internal server error"),
-			)
-		}
-
-		if incompleteOrderCount >= int32(organization.MaxOrderQueueSize.Int16) {
-			return nil, errors.New("organization order queue is full")
-		}
 	}
 
 	if req.Msg.OrderDetails.JobDate != nil {

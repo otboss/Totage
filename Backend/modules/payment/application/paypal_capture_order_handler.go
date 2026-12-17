@@ -130,18 +130,19 @@ func (s *Handlers) PaypalCaptureOrderHandler(
 		)
 	}
 
-	organizationMailList, err := db_organization.Query.GetOrganizationMailListByOrganizationId(ctx, organization.ID)
-	if err != nil {
-		return nil, connect.NewError(
-			connect.CodeInternal,
-			errors.New("internal server error"),
-		)
-	}
+	// organizationMailList, err := db_organization.Query.GetOrganizationMailListByOrganizationId(ctx, organization.ID)
+	// if err != nil {
+	// 	return nil, connect.NewError(
+	// 		connect.CodeInternal,
+	// 		errors.New("internal server error"),
+	// 	)
+	// }
 
 	var emailRecipients []string
-	for _, email := range organizationMailList {
-		emailRecipients = append(emailRecipients, email.Email)
-	}
+	// TODO: Email to organization owner user email
+	// for _, email := range organizationMailList {
+	// 	emailRecipients = append(emailRecipients, email.Email)
+	// }
 
 	go func() {
 		if utils.Env.EMAIL_DISABLED == false {

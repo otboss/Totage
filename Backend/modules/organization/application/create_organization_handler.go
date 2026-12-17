@@ -3,14 +3,15 @@ package application
 import (
 	"context"
 	"errors"
-	"fmt"
+	"strings"
 	endpoints "waterordersystem/GOBACKEND/modules/organization/api"
 	db_organization "waterordersystem/GOBACKEND/modules/organization/infrastructure"
-	db_user "waterordersystem/GOBACKEND/modules/user/infrastructure"
+	db_shared "waterordersystem/GOBACKEND/shared/infrastructure"
 	"waterordersystem/GOBACKEND/shared/infrastructure/clients"
 	"waterordersystem/GOBACKEND/utils"
 
 	"connectrpc.com/connect"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -29,7 +30,48 @@ func (s *Handlers) CreateOrganizationHandler(
 		return nil, errors.New("invalid authorization token provided")
 	}
 
-	_, err = db_user.Query.GetUser(ctx, claims.UserID)
+	googleMapsVerification, err := db_organization.Query.GetGoogleMapsVerificationByUserId(ctx, claims.UserID)
+	if err != nil && err != pgx.ErrNoRows {
+		return nil, connect.NewError(
+			connect.CodeInternal,
+			errors.New("internal server error"),
+		)
+	}
+
+	if err == pgx.ErrNoRows {
+		verificationSession, err := db_shared.Query.CreateVerificationSession(ctx)
+		if err != nil {
+			return nil, connect.NewError(
+				connect.CodeInternal,
+				errors.New("internal server error"),
+			)
+		}
+
+		_, err = db_organization.Query.CreateGoogleMapsVerification(ctx, db_organization.CreateGoogleMapsVerificationParams{
+			UserID:             claims.UserID,
+			VerificationCodeID: verificationSession.ID,
+		})
+		if err != nil {
+			return nil, connect.NewError(
+				connect.CodeInternal,
+				errors.New("internal server error"),
+			)
+		}
+
+		return connect.NewResponse(&endpoints.CreateOrganizationResponse{
+			VerificationCode: verificationSession.VerificationCodeUuid.String(),
+			FailedAttempts:   0,
+		}), nil
+	}
+
+	if req.Msg.GooglePlaceId == nil {
+		return connect.NewResponse(&endpoints.CreateOrganizationResponse{
+			VerificationCode: googleMapsVerification.VerificationCodeUuid.String(),
+			FailedAttempts:   int64(googleMapsVerification.FailedAttempts),
+		}), nil
+	}
+
+	googleMapsVerificationResult, err := clients.GoogleCloudApi.GetPlaceDetailsHTTP(ctx, *req.Msg.GooglePlaceId)
 	if err != nil {
 		return nil, connect.NewError(
 			connect.CodeInternal,
@@ -37,296 +79,80 @@ func (s *Handlers) CreateOrganizationHandler(
 		)
 	}
 
-	var organization *db_organization.GetOrganizationRow
-	if req.Msg.OrganizationId != nil {
-		account, err := db_organization.Query.GetAccountByUserIdAndOrganizationId(ctx, db_organization.GetAccountByUserIdAndOrganizationIdParams{
-			UserID:         claims.UserID,
-			OrganizationID: *req.Msg.OrganizationId,
+	if strings.Contains(strings.ToLower(googleMapsVerificationResult.WebsiteURI), strings.ToLower(googleMapsVerification.VerificationCodeUuid.String())) == false {
+		db_shared.Query.IsVerificationSessionSuccessful(ctx, db_shared.IsVerificationSessionSuccessfulParams{
+			ID: googleMapsVerification.VerificationCodeUuid,
 		})
-		if err != nil {
-			return nil, connect.NewError(
-				connect.CodeInternal,
-				errors.New("internal server error"),
-			)
-		}
 
-		if account.IsAdmin == false {
-			return nil, connect.NewError(
-				connect.CodePermissionDenied,
-				errors.New("action not permitted"),
-			)
-		}
-
-		org, err := db_organization.Query.GetOrganization(ctx, *req.Msg.OrganizationId)
-		if err != nil {
-			return nil, connect.NewError(
-				connect.CodeInternal,
-				errors.New("internal server error"),
-			)
-		}
-		organization = &org
+		return connect.NewResponse(&endpoints.CreateOrganizationResponse{
+			VerificationCode: googleMapsVerification.VerificationCodeUuid.String(),
+			FailedAttempts:   int64(googleMapsVerification.FailedAttempts) + 1,
+		}), nil
 	}
 
-	if organization != nil && organization.IsApproved && req.Msg.OrganizationName != organization.OrganizationName {
-		return nil, connect.NewError(
-			connect.CodeInvalidArgument,
-			errors.New("cannot update name of submitted/approved organization"),
-		)
-	}
+	// AT THIS POINT VERIFICATION IS SUCCESSFUL, create new organization
 
-	var maxOrderQueueSize pgtype.Int2 = pgtype.Int2{
-		Int16: 0,
-		Valid: false,
-	}
-	if req.Msg.MaxOrderQueueSize != nil {
-		maxOrderQueueSize = pgtype.Int2{
-			Int16: int16(*req.Msg.MaxOrderQueueSize),
-			Valid: true,
-		}
-	}
+	// if googleMapsVerificationResult.InternationalPhoneNumber == nil {
+	// 	return nil, connect.NewError(
+	// 		connect.CodeFailedPrecondition,
+	// 		errors.New("place is missing a required international phone number"),
+	// 	)
+	// }
 
-	geocodingResult, err := clients.GoogleCloudApi.GeocodeAddress(fmt.Sprintf("%s, %s", req.Msg.Address, req.Msg.Country.String()))
+	_, countryAlpla2 := googleMapsVerificationResult.GetCountry()
 	if err != nil {
 		return nil, connect.NewError(
 			connect.CodeInternal,
 			errors.New("internal server error"),
 		)
 	}
-	if len(geocodingResult.Results) == 0 {
+
+	if countryAlpla2 == "" {
 		return nil, connect.NewError(
-			connect.CodeInvalidArgument,
-			errors.New("invalid address provided"),
+			connect.CodeFailedPrecondition,
+			errors.New("place country code could not be found"),
 		)
 	}
 
-	if organization == nil {
-		organizationId, err := db_organization.Query.CreateOrganization(ctx, db_organization.CreateOrganizationParams{
-			OrganizationName:  req.Msg.OrganizationName,
-			Phone:             req.Msg.Phone,
-			Email:             req.Msg.Email,
-			Country:           db_organization.SharedCountryCode(req.Msg.Country.String()),
-			Currency:          db_organization.SharedCurrency(req.Msg.Currency.String()),
-			MaxOrderQueueSize: maxOrderQueueSize,
-			Address:           req.Msg.Address,
-			AddressLongitude:  geocodingResult.Results[0].Geometry.Location.Lng,
-			AddressLatitude:   geocodingResult.Results[0].Geometry.Location.Lat,
-			DutyFreeKm:        req.Msg.DutyFreeKm,
-		})
-		if err != nil {
-			return nil, connect.NewError(
-				connect.CodeInternal,
-				errors.New("internal server error"),
-			)
-		}
+	countryCodeAlpla3, ok := utils.CountryCodeMapping.ToAlpha3(countryAlpla2)
+	if ok == false {
+		return nil, connect.NewError(
+			connect.CodeFailedPrecondition,
+			errors.New("place country code is not supported"),
+		)
+	}
 
-		_, err = db_organization.Query.CreateAccount(ctx, db_organization.CreateAccountParams{
-			UserID:               claims.UserID,
-			OrganizationID:       organizationId,
-			IsInvitationAccepted: true,
-			IsAdmin:              true,
-			IsCustomerSupport:    true,
-			IsDriver:             true,
-		})
-		if err != nil {
-			return nil, connect.NewError(
-				connect.CodeInternal,
-				errors.New("internal server error"),
-			)
-		}
+	currencyCode, err := utils.CurrencyCodeMapping.GetCurrencyByCountryCodeAlpha3(countryCodeAlpla3)
+	if ok == false {
+		return nil, connect.NewError(
+			connect.CodeFailedPrecondition,
+			errors.New("place country code is not supported"),
+		)
+	}
 
-		org, err := db_organization.Query.GetOrganization(ctx, organizationId)
-		if err != nil {
-			return nil, connect.NewError(
-				connect.CodeInternal,
-				errors.New("internal server error"),
-			)
-		}
-		organization = &org
-	} else {
-		err = db_organization.Query.UpdateOrganization(ctx, db_organization.UpdateOrganizationParams{
-			ID:                     organization.ID,
-			Phone:                  req.Msg.Phone,
-			Email:                  req.Msg.Email,
-			Country:                db_organization.SharedCountryCode(req.Msg.Country.String()),
-			Currency:               db_organization.SharedCurrency(req.Msg.Country.String()),
-			MaxOrderQueueSize:      maxOrderQueueSize,
-			Address:                req.Msg.Address,
-			AddressLongitude:       geocodingResult.Results[0].Geometry.Location.Lng,
-			AddressLatitude:        geocodingResult.Results[0].Geometry.Location.Lat,
-			DutyFreeKm:             req.Msg.DutyFreeKm,
-			IsSubmittedForApproval: true,
-		})
-		if err != nil {
-			return nil, connect.NewError(
-				connect.CodeInternal,
-				errors.New("internal server error"),
-			)
+	var phoneNumber pgtype.Text
+	if googleMapsVerificationResult.InternationalPhoneNumber != nil {
+		phoneNumber = pgtype.Text{
+			String: *googleMapsVerificationResult.InternationalPhoneNumber,
+			Valid:  true,
 		}
 	}
 
-	if organization.IsApproved || organization.IsSubmittedForApproval {
-		if organization.OrganizationName != req.Msg.OrganizationName {
-			return nil, connect.NewError(
-				connect.CodeInvalidArgument,
-				errors.New("cannot update name of submitted/approved organization"),
-			)
-		}
-	}
+	// db_organization.Query.DeleteOrganizationVerification(ctx, googleMapsVerification.ID)
 
-	//
-	//
-	//
-
-	configSet := false
-
-	// if req.Msg.FreightConfig != nil {
-	// 	err = db_organization.Query.UpdateOrganizationFreightConfig(ctx, db_organization.UpdateOrganizationFreightConfigParams{
-	// 		OrganizationID:  organization.ID,
-	// 		FreightPriceMin: req.Msg.FreightConfig.MinimumJobCost,
-	// 		IsEnabled: pgtype.Bool{
-	// 			Bool:  req.Msg.FreightConfig.IsEnabled,
-	// 			Valid: true,
-	// 		},
-	// 	})
-	// 	if err != nil {
-	// 		return nil, connect.NewError(
-	// 			connect.CodeInternal,
-	// 			errors.New("internal server error"),
-	// 		)
-	// 	}
-	// 	configSet = true
-	// }
-
-	// if req.Msg.PotableWaterDeliveryConfig != nil {
-	// 	// TODO:
-	// 	err = db_organization.Query.UpdateOrganizationPotableWaterSalesConfig(ctx, db_organization.UpdateOrganizationPotableWaterSalesConfigParams{
-	// 		OrganizationID:  organization.ID,
-	// 		WaterPriceMin:   req.Msg.PotableWaterDeliveryConfig.MinimumJobCost,
-	// 		WaterPricePerKm: req.Msg.PotableWaterDeliveryConfig.DutyCostPerKm,
-	// 		WaterPricePerGallon: pgtype.Float8{
-	// 			Float64: req.Msg.PotableWaterDeliveryConfig.WaterCost,
-	// 			Valid:   true,
-	// 		},
-	// 		BottleCost: pgtype.Float8{
-	// 			Float64: req.Msg.PotableWaterDeliveryConfig.BottleCost,
-	// 			Valid:   true,
-	// 		},
-	// 		IsEnabled: pgtype.Bool{
-	// 			Bool:  req.Msg.PotableWaterDeliveryConfig.IsEnabled,
-	// 			Valid: true,
-	// 		},
-	// 	})
-	// 	if err != nil {
-	// 		return nil, connect.NewError(
-	// 			connect.CodeInternal,
-	// 			errors.New("internal server error"),
-	// 		)
-	// 	}
-	// 	configSet = true
-	// }
-
-	// if req.Msg.IrrigationWaterDeliveryConfig != nil {
-	// 	// TODO:
-	// 	err = db_organization.Query.UpdateOrganizationIrrigationWaterSalesConfig(ctx, db_organization.UpdateOrganizationIrrigationWaterSalesConfigParams{
-	// 		OrganizationID:  organization.ID,
-	// 		WaterPriceMin:   req.Msg.IrrigationWaterDeliveryConfig.MinimumJobCost,
-	// 		WaterPricePerKm: req.Msg.IrrigationWaterDeliveryConfig.DutyCostPerKm,
-	// 		WaterPricePerGallon: pgtype.Float8{
-	// 			Float64: req.Msg.IrrigationWaterDeliveryConfig.WaterCost,
-	// 			Valid:   true,
-	// 		},
-	// 		BarrelCost: pgtype.Float8{
-	// 			Float64: req.Msg.IrrigationWaterDeliveryConfig.BarrelCost,
-	// 			Valid:   true,
-	// 		},
-	// 		IsEnabled: pgtype.Bool{
-	// 			Bool:  req.Msg.IrrigationWaterDeliveryConfig.IsEnabled,
-	// 			Valid: true,
-	// 		},
-	// 	})
-	// 	if err != nil {
-	// 		return nil, connect.NewError(
-	// 			connect.CodeInternal,
-	// 			errors.New("internal server error"),
-	// 		)
-	// 	}
-	// 	configSet = true
-	// }
-
-	// if req.Msg.BlocksDeliveryConfig != nil {
-	// 	err = db_organization.Query.UpdateOrganizationBlocksSalesConfig(ctx, db_organization.UpdateOrganizationBlocksSalesConfigParams{
-	// 		OrganizationID: organization.ID,
-	// 		// PreferredUnit: nil,
-	// 		BlockPriceMin:   req.Msg.BlocksDeliveryConfig.MinimumJobCost,
-	// 		BlockPrice:      req.Msg.BlocksDeliveryConfig.BlockCost,
-	// 		BlockPricePerKm: req.Msg.BlocksDeliveryConfig.DutyCostPerKm,
-	// 		IsEnabled: pgtype.Bool{
-	// 			Bool:  req.Msg.BlocksDeliveryConfig.IsEnabled,
-	// 			Valid: true,
-	// 		},
-	// 	})
-	// 	if err != nil {
-	// 		return nil, connect.NewError(
-	// 			connect.CodeInternal,
-	// 			errors.New("internal server error"),
-	// 		)
-	// 	}
-	// 	configSet = true
-	// }
-
-	// if req.Msg.EggDeliveryConfig != nil {
-	// 	err = db_organization.Query.UpdateOrganizationEggSalesConfig(ctx, db_organization.UpdateOrganizationEggSalesConfigParams{
-	// 		OrganizationID: organization.ID,
-	// 		// PreferredUnit: nil,
-	// 		EggPriceMin:   req.Msg.EggDeliveryConfig.MinimumJobCost,
-	// 		EggPrice:      req.Msg.EggDeliveryConfig.EggCost,
-	// 		EggPricePerKm: req.Msg.EggDeliveryConfig.DutyCostPerKm,
-	// 		IsEnabled: pgtype.Bool{
-	// 			Bool:  req.Msg.EggDeliveryConfig.IsEnabled,
-	// 			Valid: true,
-	// 		},
-	// 	})
-	// 	if err != nil {
-	// 		return nil, connect.NewError(
-	// 			connect.CodeInternal,
-	// 			errors.New("internal server error"),
-	// 		)
-	// 	}
-	// 	configSet = true
-	// }
-
-	// if req.Msg.CoconutDeliveryConfig != nil {
-	// 	err = db_organization.Query.UpdateOrganizationCoconutSalesConfig(ctx, db_organization.UpdateOrganizationCoconutSalesConfigParams{
-	// 		OrganizationID: organization.ID,
-	// 		// PreferredUnit: nil,
-	// 		CoconutPriceMin:   req.Msg.CoconutDeliveryConfig.MinimumJobCost,
-	// 		CoconutPrice:      req.Msg.CoconutDeliveryConfig.CoconutCost,
-	// 		CoconutPricePerKm: req.Msg.CoconutDeliveryConfig.DutyCostPerKm,
-	// 		IsEnabled: pgtype.Bool{
-	// 			Bool:  req.Msg.CoconutDeliveryConfig.IsEnabled,
-	// 			Valid: true,
-	// 		},
-	// 	})
-	// 	if err != nil {
-	// 		return nil, connect.NewError(
-	// 			connect.CodeInternal,
-	// 			errors.New("internal server error"),
-	// 		)
-	// 	}
-	// 	configSet = true
-	// }
-
-	if req.Msg.SubmitForApproval != nil && *req.Msg.SubmitForApproval {
-		if configSet == false {
-			return nil, connect.NewError(
-				connect.CodeInvalidArgument,
-				errors.New("config not set"),
-			)
-		}
-		// TODO: Verify all required fields have been provided
-	}
+	id, err := db_organization.Query.CreateOrganization(ctx, db_organization.CreateOrganizationParams{
+		OwnerUserID:       claims.UserID,
+		GoogleMapsPlaceID: *req.Msg.GooglePlaceId,
+		Address:           googleMapsVerificationResult.FormattedAddress,
+		Phone:             phoneNumber,
+		OrganizationName:  googleMapsVerificationResult.DisplayName.Text,
+		AddressLongitude:  googleMapsVerificationResult.Location.Longitude,
+		AddressLatitude:   googleMapsVerificationResult.Location.Latitude,
+		Country:           db_organization.SharedCountryCode(countryCodeAlpla3),
+		Currency:          db_organization.SharedCurrency(currencyCode),
+	})
 
 	return connect.NewResponse(&endpoints.CreateOrganizationResponse{
-		OrganizationId: organization.ID,
+		OrganizationId: &id,
 	}), nil
 }

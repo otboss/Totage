@@ -4,38 +4,65 @@ CREATE TYPE organization.banK_account_type AS ENUM ('SAVINGS', 'CHEQUING');
 CREATE TYPE organization.preferred_liquid_unit AS ENUM ('GALLON', 'LITRE');
 CREATE TYPE organization.preferred_solid_unit AS ENUM ('EACH', 'DOZEN', 'KILOGRAM');
 
+
+-- CREATE TABLE IF NOT EXISTS organization.organizations_draft
+-- (
+--     id BIGSERIAL PRIMARY KEY,
+--     user_id BIGSERIAL NOT NULL UNIQUE,
+--     google_maps_place_id TEXT NOT NULL,
+--     email TEXT,
+--     instagram_handle TEXT,
+--     CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES _user.users(id) ON DELETE CASCADE
+-- );
+
 CREATE TABLE IF NOT EXISTS organization.organizations
 (
     id BIGSERIAL PRIMARY KEY,
-    avatar_url TEXT,
-    instagram_handle TEXT NOT NULL,
-    google_maps_ftid TEXT,
-    organization_name TEXT NOT NULL,
-    phone TEXT NOT NULL,
-    email TEXT NOT NULL,
-    country shared.country_code NOT NULL,
+    owner_user_id BIGSERIAL NOT NULL,  
+    avatar BYTEA,
+    avatar_mime_type TEXT,
+    instagram_handle TEXT UNIQUE,
+    google_maps_place_id TEXT NOT NULL UNIQUE, 
+    address TEXT NOT NULL, 
+    address_geog GEOGRAPHY(POINT, 4326) NOT NULL, 
+    phone TEXT, 
+    organization_name TEXT NOT NULL, 
+    country shared.country_code NOT NULL, 
     currency shared.currency NOT NULL,
-    address TEXT NOT NULL,
-    address_geog GEOGRAPHY(POINT, 4326) NOT NULL,
     duty_free_km FLOAT NOT NULL DEFAULT 0,
-    max_order_queue_size SMALLINT,
-    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     rating SMALLINT NOT NULL CHECK (rating >= 1 AND rating <= 5) DEFAULT 5,
-    is_email_and_phone_verified BOOLEAN NOT NULL DEFAULT FALSE,
-    is_submitted_for_approval BOOLEAN NOT NULL DEFAULT FALSE,
-    is_approved BOOLEAN NOT NULL DEFAULT FALSE
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_user FOREIGN KEY (owner_user_id) REFERENCES _user.users(id) ON DELETE CASCADE
 );
 CREATE INDEX idx_organization_address_geog ON organization.organizations USING GIST(address_geog);
+
+CREATE TABLE IF NOT EXISTS organization.email_address_verification
+(
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGSERIAL NOT NULL UNIQUE,
+    verification_code_id UUID NOT NULL UNIQUE,
+    CONSTRAINT fk_verification_code FOREIGN KEY (verification_code_id) REFERENCES shared.verification_codes(id) ON DELETE CASCADE,
+    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES _user.users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS organization.google_maps_verification
+(
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGSERIAL NOT NULL UNIQUE,
+    verification_code_id UUID NOT NULL UNIQUE,
+    CONSTRAINT fk_verification_code FOREIGN KEY (verification_code_id) REFERENCES shared.verification_codes(id) ON DELETE CASCADE,
+    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES _user.users(id) ON DELETE CASCADE
+);
 
 CREATE TABLE IF NOT EXISTS organization.instagram_handle_verification
 (
     id BIGSERIAL PRIMARY KEY,
-    organization_id BIGSERIAL NOT NULL UNIQUE,
-    instagram_handle_verification_code VARCHAR(6) NOT NULL DEFAULT UPPER(SUBSTRING(gen_random_uuid()::TEXT FROM 1 FOR 6)),
-    instagram_handle_verification_code_timestamp TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    failed_attempts SMALLINT NOT NULL DEFAULT 0,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT fk_organization FOREIGN KEY (organization_id) REFERENCES organization.organizations(id) ON DELETE CASCADE
+    user_id BIGSERIAL NOT NULL UNIQUE,
+    verification_code_id UUID NOT NULL UNIQUE,
+    CONSTRAINT fk_verification_code FOREIGN KEY (verification_code_id) REFERENCES shared.verification_codes(id) ON DELETE CASCADE,
+    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES _user.users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS organization.organization_approvals (
@@ -45,27 +72,6 @@ CREATE TABLE IF NOT EXISTS organization.organization_approvals (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT fk_organization FOREIGN KEY (organization_id) REFERENCES organization.organizations(id) ON DELETE CASCADE,
     CONSTRAINT fk_sys_admin FOREIGN KEY (system_administrator_id) REFERENCES _user.system_administrators(id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS organization.organization_mail_list
-(
-    id BIGSERIAL PRIMARY KEY,
-    organization_id BIGSERIAL NOT NULL,
-    email TEXT NOT NULL,
-    CONSTRAINT fk_organization FOREIGN KEY (organization_id) REFERENCES organization.organizations(id) ON DELETE CASCADE,
-    CONSTRAINT unique_organization_email_pair UNIQUE (organization_id, email)
-);
-
-CREATE TABLE IF NOT EXISTS organization.organization_verification_code
-(
-    id BIGSERIAL PRIMARY KEY,
-    organization_id BIGSERIAL NOT NULL UNIQUE,
-    phone_verification_codes_id UUID NOT NULL UNIQUE,
-    email_verification_codes_id UUID NOT NULL UNIQUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT fk_organization FOREIGN KEY (organization_id) REFERENCES organization.organizations(id) ON DELETE CASCADE,
-    CONSTRAINT fk_phone_verification_code FOREIGN KEY (phone_verification_codes_id) REFERENCES shared.verification_codes(id) ON DELETE CASCADE,
-    CONSTRAINT fk_email_verification_code FOREIGN KEY (email_verification_codes_id) REFERENCES shared.verification_codes(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS organization.accounts 
@@ -80,6 +86,15 @@ CREATE TABLE IF NOT EXISTS organization.accounts
     CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES _user.users(id) ON DELETE CASCADE,
     CONSTRAINT fk_organization FOREIGN KEY (organization_id) REFERENCES organization.organizations(id) ON DELETE CASCADE,
     UNIQUE (user_id, organization_id)
+);
+
+CREATE TABLE IF NOT EXISTS organization.organization_mail_list
+(
+    id BIGSERIAL PRIMARY KEY,
+    organization_id BIGSERIAL NOT NULL,
+    email TEXT NOT NULL,
+    CONSTRAINT fk_organization FOREIGN KEY (organization_id) REFERENCES organization.organizations(id) ON DELETE CASCADE,
+    CONSTRAINT unique_organization_email_pair UNIQUE (organization_id, email)
 );
 
 -- CREATE TABLE IF NOT EXISTS organization.account_verification_tokens

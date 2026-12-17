@@ -20,12 +20,15 @@ option go_package = "waterordersystem/GOBACKEND/modules/organization/api;endpoin
 
 
 service OrganizationService {
-    rpc CreateOrganizationHandler(CreateOrganizationCommand) returns (CreateOrganizationResponse);
+    rpc CreateOrganizationHandler (CreateOrganizationCommand) returns (CreateOrganizationResponse);
+    rpc UpdateOrganizationHandler (UpdateOrganizationCommand) returns (UpdateOrganizationResponse);
 
     rpc DeleteOrganizationHandler (DeleteOrganizationCommand) returns (DeleteOrganizationResponse);
     rpc GetOrganizationsHandler (GetOrganizationsQuery) returns (GetOrganizationsResponse);
     rpc GetOrganizationHandler (GetOrganizationQuery) returns (GetOrganizationResponse);
-    rpc ApproveOrganizationHandler (ApproveOrganizationCommand) returns (ApproveOrganizationResponse);
+
+    rpc SearchPlacesHandler (SearchPlacesQuery) returns (SearchPlacesResponse);
+    // rpc ApproveOrganizationHandler (ApproveOrganizationCommand) returns (ApproveOrganizationResponse);
 
     // rpc CreateJobTimeslotHandler (CreateJobTimeslotCommand) returns (CreateJobTimeslotResponse);
     // rpc DeleteJobTimeslotHandler (DeleteJobTimeslotCommand) returns (DeleteJobTimeslotResponse);
@@ -63,7 +66,7 @@ service OrganizationService {
     rpc AddInstagramHandleHandler (AddInstagramHandleCommand) returns (AddInstagramHandleResponse);
     // rpc DeleteInstagramHandleHandler (DeleteInstagramHandleCommand) returns (DeleteInstagramHandleResponse);
 
-    rpc VerifyEmailAndPhoneHandler (VerifyEmailAndPhoneCommand) returns (VerifyEmailAndPhoneResponse);
+    // rpc VerifyEmailAndPhoneHandler (VerifyEmailAndPhoneCommand) returns (VerifyEmailAndPhoneResponse);
 
     rpc GetEnabledPaymentMethodsHandler (GetEnabledPaymentMethodsQuery) returns (GetEnabledPaymentMethodsResponse);
 
@@ -81,160 +84,179 @@ message JwtOrganization {
 }
 
 message CreateOrganizationCommand {
-    optional int64 organizationId = 1 [
-        (buf.validate.field).cel = {
-            id: "organization_id.gte_1",
-            message: "Invalid organization id",
-            expression: "!has(this) || this >= 1"
-        }
-    ];
+    // optional int64 organizationId = 1 [
+    //     (buf.validate.field).cel = {
+    //         id: "organization_id.gte_1",
+    //         message: "Invalid organization id",
+    //         expression: "!has(this) || this >= 1"
+    //     }
+    // ];
     // string logo = 18;
-    string organizationName = 2 [
-        (buf.validate.field).cel = {
-            id: "organization_name.required",
-            message: "Organization name is required",
-            expression: "this.size() > 0"
-        },
-        (buf.validate.field).cel = {
-            id: "organization_name.max_len",
-            message: "Max field length exceeded",
-            expression: "this.size() <= 255"
-        }
-    ];
-    string address = 7 [
-        (buf.validate.field).cel = {
-            id: "address.required",
-            message: "Address is required",
-            expression: "this.size() > 0"
-        },
-        (buf.validate.field).cel = {
-            id: "address.max_len",
-            message: "Max field length exceeded",
-            expression: "this.size() <= 255"
-        }
-    ];
-    string phone = 13 [
-        (buf.validate.field).cel = {
-            id: "phone.required",
-            message: "Phone number is required",
-            expression: "this.size() > 0"
-        },
-        (buf.validate.field).cel = {
-            id: "phone.invalid_format",
-            message: "Invalid phone number",
-            expression: "this.matches(r'^\\+[1-9]\\d{1,14}$')"
-        }
-    ];
-    string email = 14 [(buf.validate.field).cel = {
-        id: "email.required",
-        expression: "this == '' ? 'This field is required' : (this.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}$') ? '' : 'Invalid email address')"
-    }];
-    shared.CountryCodeAlpha3 country = 17 [
-        (buf.validate.field).cel = {
-            id: "country.invalid_code",
-            message: "Invalid country code",
-            expression: "this != 0"
-        }
-    ];
-    shared.Currency currency = 18 [
-        (buf.validate.field).cel = {
-            id: "currency.invalid_code",
-            message: "Invalid currency code",
-            expression: "this != 0"
-        }
-    ];
-    double dutyFreeKm = 22 [
-        (buf.validate.field).cel = {
-            id: "duty_free_km.gte_0",
-            message: "Must be greater than or equal to 0",
-            expression: "this >= 0.0"
-        }
-    ];
-    optional int64 maxOrderQueueSize = 16 [
-        (buf.validate.field).cel = {
-        id: "max_order_queue_size.invalid",
-        message: "Invalid max queue size",
-        expression: "!has(this) || this > 0"
-        }
-    ];
-    optional bool submitForApproval = 21;
-    optional PaypalMerchantDetails paypalMerchantDetails = 11;
-    repeated BankAccountConfig bankAccountDetails = 12;
 
-    message PotableWaterDeliveryConfig {
-        double waterCost = 1;
-        double bottleCost = 4;
-        double minimumJobCost = 5;
-        double maxDutyFreeDistanceKm = 6;
-        double dutyCostPerKm = 7;
-        bool isEnabled = 8;
-    }
+    optional string googlePlaceId = 1;
 
-    message IrrigationWaterDeliveryConfig {
-        double waterCost = 1;
-        double barrelCost = 4;
-        double minimumJobCost = 5;
-        double maxDutyFreeDistanceKm = 6;
-        double dutyCostPerKm = 7;
-        bool isEnabled = 8;
-    }
+    
+    // string organizationName = 2 [
+    //     (buf.validate.field).cel = {
+    //         id: "organization_name.required",
+    //         message: "Organization name is required",
+    //         expression: "this.size() > 0"
+    //     },
+    //     (buf.validate.field).cel = {
+    //         id: "organization_name.max_len",
+    //         message: "Max field length exceeded",
+    //         expression: "this.size() <= 255"
+    //     }
+    // ];
+    // string address = 7 [
+    //     (buf.validate.field).cel = {
+    //         id: "address.required",
+    //         message: "Address is required",
+    //         expression: "this.size() > 0"
+    //     },
+    //     (buf.validate.field).cel = {
+    //         id: "address.max_len",
+    //         message: "Max field length exceeded",
+    //         expression: "this.size() <= 255"
+    //     }
+    // ];
+    // string phone = 13 [
+    //     (buf.validate.field).cel = {
+    //         id: "phone.required",
+    //         message: "Phone number is required",
+    //         expression: "this.size() > 0"
+    //     },
+    //     (buf.validate.field).cel = {
+    //         id: "phone.invalid_format",
+    //         message: "Invalid phone number",
+    //         expression: "this.matches(r'^\\+[1-9]\\d{1,14}$')"
+    //     }
+    // ];
+    // string email = 14 [(buf.validate.field).cel = {
+    //     id: "email.required",
+    //     expression: "this == '' ? 'This field is required' : (this.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}$') ? '' : 'Invalid email address')"
+    // }];
+    // shared.CountryCodeAlpha3 country = 17 [
+    //     (buf.validate.field).cel = {
+    //         id: "country.invalid_code",
+    //         message: "Invalid country code",
+    //         expression: "this != 0"
+    //     }
+    // ];
+    // shared.Currency currency = 18 [
+    //     (buf.validate.field).cel = {
+    //         id: "currency.invalid_code",
+    //         message: "Invalid currency code",
+    //         expression: "this != 0"
+    //     }
+    // ];
+    // double dutyFreeKm = 22 [
+    //     (buf.validate.field).cel = {
+    //         id: "duty_free_km.gte_0",
+    //         message: "Must be greater than or equal to 0",
+    //         expression: "this >= 0.0"
+    //     }
+    // ];
+    // optional int64 maxOrderQueueSize = 16 [
+    //     (buf.validate.field).cel = {
+    //     id: "max_order_queue_size.invalid",
+    //     message: "Invalid max queue size",
+    //     expression: "!has(this) || this > 0"
+    //     }
+    // ];
 
-    message FreightConfig {
-        double minimumJobCost = 1;
-        // double maxDutyFreeDistanceKm = 2;
-        // double dutyCostPerKm = 3;
-        bool isEnabled = 3;
-    }
+    // string instagramVerificationSuccessToken = 23;
 
-    message BlockDeliveryConfig {
-        double minimumJobCost = 1;
-        // double maxDutyFreeDistanceKm = 2;
-        double dutyCostPerKm = 3;
-        double blockCost = 4;
-        bool isEnabled = 5;
-    }
 
-    message EggDeliveryConfig {
-        double minimumJobCost = 1;
-        // double maxDutyFreeDistanceKm = 2;
-        double dutyCostPerKm = 3;
-        double eggCost = 4;
-        bool isEnabled = 5;
-    }
+    // optional bool submitForApproval = 21;
+    // optional PaypalMerchantDetails paypalMerchantDetails = 11;
+    // repeated BankAccountConfig bankAccountDetails = 12;
 
-    message CoconutDeliveryConfig {
-        double minimumJobCost = 1;
-        // double maxDutyFreeDistanceKm = 2;
-        double dutyCostPerKm = 3;
-        double coconutCost = 4;
-        bool isEnabled = 5;
-    }
+    // message PotableWaterDeliveryConfig {
+    //     double waterCost = 1;
+    //     double bottleCost = 4;
+    //     double minimumJobCost = 5;
+    //     double maxDutyFreeDistanceKm = 6;
+    //     double dutyCostPerKm = 7;
+    //     bool isEnabled = 8;
+    // }
 
-    message BankAccountConfig {
-        string bank = 1;
-        string branch = 2;
-        string accountName = 3;
-        string accountNumber = 4;
-        AccountType accountType = 5;
-        AccountOwnership accountOwnership = 6;
+    // message IrrigationWaterDeliveryConfig {
+    //     double waterCost = 1;
+    //     double barrelCost = 4;
+    //     double minimumJobCost = 5;
+    //     double maxDutyFreeDistanceKm = 6;
+    //     double dutyCostPerKm = 7;
+    //     bool isEnabled = 8;
+    // }
 
-        enum AccountType {
-            SAVINGS = 0;
-            CHECKING = 1;
-        }
+    // message FreightConfig {
+    //     double minimumJobCost = 1;
+    //     // double maxDutyFreeDistanceKm = 2;
+    //     // double dutyCostPerKm = 3;
+    //     bool isEnabled = 3;
+    // }
 
-        enum AccountOwnership {
-            BUSINESS = 0;
-            PERSONAL = 1;
-        }
-    }
+    // message BlockDeliveryConfig {
+    //     double minimumJobCost = 1;
+    //     // double maxDutyFreeDistanceKm = 2;
+    //     double dutyCostPerKm = 3;
+    //     double blockCost = 4;
+    //     bool isEnabled = 5;
+    // }
+
+    // message EggDeliveryConfig {
+    //     double minimumJobCost = 1;
+    //     // double maxDutyFreeDistanceKm = 2;
+    //     double dutyCostPerKm = 3;
+    //     double eggCost = 4;
+    //     bool isEnabled = 5;
+    // }
+
+    // message CoconutDeliveryConfig {
+    //     double minimumJobCost = 1;
+    //     // double maxDutyFreeDistanceKm = 2;
+    //     double dutyCostPerKm = 3;
+    //     double coconutCost = 4;
+    //     bool isEnabled = 5;
+    // }
+
+    // message BankAccountConfig {
+    //     string bank = 1;
+    //     string branch = 2;
+    //     string accountName = 3;
+    //     string accountNumber = 4;
+    //     AccountType accountType = 5;
+    //     AccountOwnership accountOwnership = 6;
+
+    //     enum AccountType {
+    //         SAVINGS = 0;
+    //         CHECKING = 1;
+    //     }
+
+    //     enum AccountOwnership {
+    //         BUSINESS = 0;
+    //         PERSONAL = 1;
+    //     }
+    // }
 
     // message VehicleRentalConfig {
     // }
 }
 
 message CreateOrganizationResponse {
+    string verificationCode = 1;
+    int64 failedAttempts = 2;
+    optional int64 organizationId = 3;
+}
+
+message UpdateOrganizationCommand {
     int64 organizationId = 1;
+    optional double dutyFreeKm = 2;
+}
+
+message UpdateOrganizationResponse {
+
 }
 
 message DeleteOrganizationCommand {
@@ -248,17 +270,29 @@ message GetOrganizationsQuery {
     shared.Pagination pagination = 2;
 }
 
-message GetOrganizationsResponse {
-    repeated Organization organizations = 1;
-    int64 accountCount = 2;
+message AvaterImage {
+    bytes imageData = 1;
+    string mimeType = 2;
+}
 
-    message Organization {
-        int64 organizationId = 1;
-        string organizationName = 2;
-        optional string avatarUrl = 3;
-        int64 rating = 4;
-        int64 memberCount = 5;
-        bool isApproved = 6;
+message GetOrganizationsResponse {
+    repeated GetOrganizationResponse organizations = 1;
+}
+
+message SearchPlacesQuery {
+    string searchQuery = 1;
+}
+
+message SearchPlacesResponse {
+    repeated PlacesResult placesResults = 1;
+
+    message PlacesResult {
+        string id = 1;
+        string displayName = 2;
+        string address = 3;
+        double addressLatitude = 4;
+        double addressLongitude = 5;
+        string websiteUrl = 6;
     }
 }
 
@@ -267,10 +301,23 @@ message GetOrganizationQuery {
 }
 
 message GetOrganizationResponse {
-    CreateOrganizationCommand organization = 1;
-    optional string PaypalClientId = 2;
-    // bool isApproved = 3;
-    int64 rating = 4;
+    int64 id = 1;
+    string organizationName = 2;
+    AvaterImage avatar = 3;
+    Address address = 4;
+    shared.CountryCodeAlpha3 country = 6;
+    shared.Currency currency = 7;
+    double dutyFreeKm = 8;
+    int64 rating = 9;
+    string googleMapsPlaceId = 10;
+    optional string phone = 5;
+    optional string instagramHandle = 11;
+
+    message Address {
+        string rawAddress = 1;
+        double latitude = 2;
+        double longitude = 3;
+    }
 }
 
 // message CreateJobTimeslotCommand {
@@ -634,24 +681,32 @@ message Account {
     bool isDriver = 8;
 }
 
-message ApproveOrganizationCommand {
-    int64 organizationId = 1;
-}
+// message ApproveOrganizationCommand {
+//     int64 organizationId = 1;
+// }
 
-message ApproveOrganizationResponse {
+// message ApproveOrganizationResponse {
 
-}
+// }
 
 message AddInstagramHandleCommand {
-    int64 organizationId = 1;
+    // int64 organizationId = 1;
     optional string instagramHandle = 2;
 }
 
 message AddInstagramHandleResponse {
     string verificationCode = 1;
     int64 failedAttempts = 2;
-    bool IsVerificationSuccessful = 3;
+    // bool IsVerificationSuccessful = 3;
+    optional string successToken = 3;
     optional google.protobuf.Timestamp verificationEndTime = 4;
+}
+
+message SuccessToken {
+    int64 userId = 1;
+    string verificationCodeUuid = 2;
+    string handle = 3;
+    string salt = 4;
 }
 
 message DeleteInstagramHandleCommand {
@@ -662,26 +717,26 @@ message DeleteInstagramHandleResponse {
 
 }
 
-message VerifyEmailAndPhoneCommand {
-    int64 organizationId = 1;
+// message VerifyEmailAndPhoneCommand {
+//     int64 organizationId = 1;
 
-    optional EmailAndPhoneVerification verificationSession = 4;
-    message EmailAndPhoneVerification {
-        VerificationSession emailVerificationSession = 4;
-        VerificationSession phoneVerificationSession = 5;
+//     optional EmailAndPhoneVerification verificationSession = 4;
+//     message EmailAndPhoneVerification {
+//         VerificationSession emailVerificationSession = 4;
+//         VerificationSession phoneVerificationSession = 5;
 
-        message VerificationSession {
-            string sessionToken = 1;
-            int32 verificationCode = 2;
-        }
-    }
-}
+//         message VerificationSession {
+//             string sessionToken = 1;
+//             int32 verificationCode = 2;
+//         }
+//     }
+// }
 
-message VerifyEmailAndPhoneResponse {
-    bool isVerificationComplete = 1;
-    string emailVerificationSessionToken = 2;
-    string phoneVerificationSessionToken = 3;
-}
+// message VerifyEmailAndPhoneResponse {
+//     bool isVerificationComplete = 1;
+//     string emailVerificationSessionToken = 2;
+//     string phoneVerificationSessionToken = 3;
+// }
 
 message GetEnabledPaymentMethodsQuery {
     int64 organizationId = 1;

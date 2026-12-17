@@ -5,6 +5,7 @@ import (
 	"errors"
 	endpoints "waterordersystem/GOBACKEND/modules/organization/api"
 	db_organization "waterordersystem/GOBACKEND/modules/organization/infrastructure"
+	common "waterordersystem/GOBACKEND/shared/api"
 	"waterordersystem/GOBACKEND/utils"
 
 	"connectrpc.com/connect"
@@ -48,27 +49,79 @@ func (s *Handlers) GetOrganizationsHandler(
 		)
 	}
 
-	var responseBody []*endpoints.GetOrganizationsResponse_Organization
+	var responseBody []*endpoints.GetOrganizationResponse
 
 	for _, organization := range organizations {
-		var avatarUrl *string
-		if organization.AvatarUrl.Valid == true {
-			avatarUrl = &organization.AvatarUrl.String
-		}
-		memberCount, err := db_organization.Query.GetAccountsCount(ctx, organization.ID)
-		if err != nil {
+		// var avatarUrl *string
+		// memberCount, err := db_organization.Query.GetAccountsCount(ctx, organization.ID)
+		// if err != nil {
+		// 	return nil, connect.NewError(
+		// 		connect.CodeInternal,
+		// 		errors.New("internal server error"),
+		// 	)
+		// }
+		// responseBody = append(responseBody, &endpoints.GetOrganizationsResponse_Organization{
+		// 	OrganizationId:   organization.ID,
+		// 	OrganizationName: organization.OrganizationName,
+		// 	AvatarUrl:        avatarUrl,
+		// 	Rating:           int64(organization.Rating),
+		// 	MemberCount:      memberCount,
+		// 	IsApproved:       organization.IsApproved,
+		// })
+
+		country, exists := common.CountryCodeAlpha3_value[string(organization.Country)]
+		if exists == false {
 			return nil, connect.NewError(
 				connect.CodeInternal,
 				errors.New("internal server error"),
 			)
 		}
-		responseBody = append(responseBody, &endpoints.GetOrganizationsResponse_Organization{
-			OrganizationId:   organization.ID,
+
+		currency, exists := common.Currency_value[string(organization.Currency)]
+		if exists == false {
+			return nil, connect.NewError(
+				connect.CodeInternal,
+				errors.New("internal server error"),
+			)
+		}
+
+		countryCode := common.CountryCodeAlpha3(country)
+		currencyCode := common.Currency(currency)
+
+		var instagramHandle *string
+		if organization.InstagramHandle.Valid {
+			instagramHandle = &organization.InstagramHandle.String
+		}
+
+		var avaterImage *endpoints.AvaterImage
+		if len(organization.Avatar) > 0 && organization.AvatarMimeType.Valid {
+			avaterImage = &endpoints.AvaterImage{
+				ImageData: organization.Avatar,
+				MimeType:  organization.AvatarMimeType.String,
+			}
+		}
+
+		var phoneNumber *string = nil
+		if organization.Phone.Valid {
+			phoneNumber = &organization.Phone.String
+		}
+
+		responseBody = append(responseBody, &endpoints.GetOrganizationResponse{
+			Id:               organization.ID,
 			OrganizationName: organization.OrganizationName,
-			AvatarUrl:        avatarUrl,
-			Rating:           int64(organization.Rating),
-			MemberCount:      memberCount,
-			IsApproved:       organization.IsApproved,
+			Address: &endpoints.GetOrganizationResponse_Address{
+				RawAddress: organization.Address,
+				Latitude:   organization.AddressLatitude,
+				Longitude:  organization.AddressLongitude,
+			},
+			Phone:             phoneNumber,
+			Country:           countryCode,
+			Currency:          currencyCode,
+			DutyFreeKm:        organization.DutyFreeKm,
+			GoogleMapsPlaceId: organization.GoogleMapsPlaceID,
+			InstagramHandle:   instagramHandle,
+			Avatar:            avaterImage,
+			Rating:            int64(organization.Rating),
 		})
 	}
 

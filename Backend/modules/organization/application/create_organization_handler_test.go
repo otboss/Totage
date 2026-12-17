@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"testing"
 	endpoints "waterordersystem/GOBACKEND/modules/organization/api"
-	db_organization "waterordersystem/GOBACKEND/modules/organization/infrastructure"
 	endpoints_user "waterordersystem/GOBACKEND/modules/user/api"
 	db_shared "waterordersystem/GOBACKEND/shared/infrastructure"
 	"waterordersystem/GOBACKEND/utils"
@@ -27,10 +26,10 @@ func setup_TestCreateOrganizationHandler(t *testing.T) string {
 		t.Errorf("Error while creating user: %v", err)
 	}
 
-	err = db_organization.Query.DeleteOrganizations(context.Background())
-	if err != nil {
-		t.Errorf("Error clearing organizations: %v", err)
-	}
+	// err = db_organization.Query.DeleteOrganizations(context.Background())
+	// if err != nil {
+	// 	t.Errorf("Error clearing organizations: %v", err)
+	// }
 
 	// TODO: Create user and sET TestStubs.Auth Token
 	client := &http.Client{}

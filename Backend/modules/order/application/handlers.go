@@ -93,18 +93,18 @@ func (h *helperFunctions) CheckTruckAvailability(ctx context.Context, organizati
 	// 	return errors.New("invalid job date selected")
 	// }
 
-	if organization.MaxOrderQueueSize.Valid == true {
-		upcomingOrderCount, err := db_order.Query.GetIncompleteOrderCountByOrganization(
-			ctx,
-			organization.ID,
-		)
-		if err != nil {
-			return errors.New("internal server error")
-		}
-		if upcomingOrderCount >= int32(organization.MaxOrderQueueSize.Int16) {
-			return errors.New("organization order queue is full")
-		}
-	}
+	// if organization.MaxOrderQueueSize.Valid == true {
+	// 	upcomingOrderCount, err := db_order.Query.GetIncompleteOrderCountByOrganization(
+	// 		ctx,
+	// 		organization.ID,
+	// 	)
+	// 	if err != nil {
+	// 		return errors.New("internal server error")
+	// 	}
+	// 	if upcomingOrderCount >= int32(organization.MaxOrderQueueSize.Int16) {
+	// 		return errors.New("organization order queue is full")
+	// 	}
+	// }
 
 	upcomingOrders, err := db_order.Query.GetOrdersIncompletedForMonth(ctx, db_order.GetOrdersIncompletedForMonthParams{
 		OrganizationID: organization.ID,

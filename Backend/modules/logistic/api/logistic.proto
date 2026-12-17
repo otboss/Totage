@@ -15,7 +15,6 @@ import "buf/validate/validate.proto";
 option go_package = "waterordersystem/GOBACKEND/modules/logistic/api;endpoints";
 
 service LogisticService {
-    rpc GetLogisticQueueSizeHandler(GetLogisticQueueSizeQuery) returns (GetLogisticQueueSizeResponse);
     rpc CompleteLogisticHandler(CompleteLogisticCommand) returns (CompleteLogisticResponse);
     rpc GetLogisticScheduleHandler(GetLogisticScheduleQuery) returns (GetLogisticScheduleResponse);
 
@@ -134,16 +133,6 @@ message GetLogisticScheduleResponse {
             shared.Truck truck = 4;
         }
     }
-}
-
-
-message GetLogisticQueueSizeQuery {
-    int64 organizationId = 1;
-}
-
-message GetLogisticQueueSizeResponse {
-    int32 currentSize = 1;
-    optional int32 limit = 2;
 }
 
 message CompleteLogisticCommand {

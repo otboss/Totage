@@ -5,7 +5,8 @@ SELECT *;
 INSERT INTO shared.verification_codes DEFAULT VALUES
 RETURNING 
     id,
-    verification_code;
+    verification_code,
+    verification_code_uuid;
 
 -- name: GetVerificationCode :one
 SELECT 

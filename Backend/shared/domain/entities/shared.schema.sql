@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS shared.verification_codes
 (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     verification_code INT NOT NULL DEFAULT floor(random() * 900000 + 100000)::int,
+    verification_code_uuid UUID DEFAULT gen_random_uuid(),
     failed_attempts SMALLINT NOT NULL DEFAULT 0,
     is_completed BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL

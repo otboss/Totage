@@ -46,7 +46,6 @@ func AuthenticationInterceptor() connect.UnaryInterceptorFunc {
 				order_endpointsconnect.OrderServiceGetDiscountCodesHandlerProcedure:                nil,
 
 				logistic_endpointsconnect.LogisticServiceCompleteLogisticHandlerProcedure:        nil,
-				logistic_endpointsconnect.LogisticServiceGetLogisticQueueSizeHandlerProcedure:    nil,
 				logistic_endpointsconnect.LogisticServiceGetLogisticScheduleHandlerProcedure:     nil,
 				logistic_endpointsconnect.LogisticServiceGetRentalVehiclesNearbyHandlerProcedure: nil,
 				logistic_endpointsconnect.LogisticServiceGetBulkGoodTrucksNearbyHandlerProcedure: nil,

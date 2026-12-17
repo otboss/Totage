@@ -37,13 +37,6 @@ func (s *Handlers) GetFreightOrderTotalHandler(
 		)
 	}
 
-	if organization.IsApproved == false {
-		return nil, connect.NewError(
-			connect.CodeInternal,
-			errors.New("internal server error"),
-		)
-	}
-
 	org, err := db_organization.Query.GetOrganization(ctx, organization.ID)
 	if err != nil {
 		return nil, connect.NewError(
@@ -134,18 +127,16 @@ func (s *Handlers) GetFreightOrderTotalHandler(
 		ctx,
 		db_organization.SharedOrderTypeFREIGHT,
 		db_organization.GetOrganizationRow{
-			ID:                organization.ID,
-			OrganizationName:  organization.OrganizationName,
-			Phone:             organization.Phone,
-			Email:             organization.Email,
-			Country:           organization.Country,
-			Currency:          organization.Currency,
-			Address:           organization.Address,
-			DutyFreeKm:        organization.DutyFreeKm,
-			MaxOrderQueueSize: organization.MaxOrderQueueSize,
-			AddressLongitude:  organization.AddressLongitude,
-			AddressLatitude:   organization.AddressLatitude,
-			IsApproved:        organization.IsApproved,
+			ID:               organization.ID,
+			OrganizationName: organization.OrganizationName,
+			Phone:            organization.Phone,
+			Country:          organization.Country,
+			Currency:         organization.Currency,
+			Address:          organization.Address,
+			DutyFreeKm:       organization.DutyFreeKm,
+			AddressLongitude: organization.AddressLongitude,
+			AddressLatitude:  organization.AddressLatitude,
+			// TODO: Complete this
 		},
 		total,
 		req.Msg.DiscountCode,
@@ -165,6 +156,13 @@ func (s *Handlers) GetFreightOrderTotalHandler(
 //
 
 func (h *helperFunctions) BuildOrderTotalResponse(ctx context.Context, orderType db_organization.SharedOrderType, organization db_organization.GetOrganizationRow, total float64, discountCode *string) (*endpoints.GetOrderTotalResponse, error) {
+	if organization.Phone.Valid == false {
+		return nil, connect.NewError(
+			connect.CodeInvalidArgument,
+			errors.New("organization needs registered phone number"),
+		)
+	}
+
 	var err error
 	var discountValue float64 = 0
 
@@ -266,6 +264,11 @@ func (h *helperFunctions) BuildOrderTotalResponse(ctx context.Context, orderType
 		decryptedRestSdkClientID = &decryptionResult
 	}
 
+	var phoneNumber *string = nil
+	if organization.Phone.Valid {
+		phoneNumber = &organization.Phone.String
+	}
+
 	return &endpoints.GetOrderTotalResponse{
 		Total: &endpoints.GetOrderTotalResponse_Total{
 			Value:           total,
@@ -277,7 +280,7 @@ func (h *helperFunctions) BuildOrderTotalResponse(ctx context.Context, orderType
 			Id:              organization.ID,
 			Name:            organization.OrganizationName,
 			Address:         organization.Address,
-			Phone:           organization.Phone,
+			Phone:           *phoneNumber,
 			PaypalClientId:  decryptedRestSdkClientID,
 			BankAccountInfo: resBankAccountInfo,
 		},
