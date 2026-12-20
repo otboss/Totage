@@ -1,13 +1,13 @@
-import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy, signal, computed } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonHeader, IonTitle, IonToolbar, IonTabBar, IonTabButton, IonIcon, IonTab, IonTabs, IonButton, IonButtons, IonBackButton, IonCard, IonText, IonRippleEffect, IonFab, IonFabButton, IonSegment, IonSegmentButton, IonLabel, IonSearchbar, IonRefresher, IonRefresherContent, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { add, albumsOutline, basketOutline, cardOutline, carOutline, eggOutline, libraryOutline, logoBitcoin, logoPaypal, peopleCircle, peopleOutline, personOutline, searchOutline, settingsOutline, starOutline, star, starHalf, waterOutline, refreshOutline, cubeOutline } from 'ionicons/icons';
+import { add, albumsOutline, basketOutline, cardOutline, carOutline, eggOutline, libraryOutline, logoBitcoin, logoPaypal, peopleCircle, peopleOutline, personOutline, searchOutline, settingsOutline, starOutline, star, starHalf, waterOutline, refreshOutline, cubeOutline, checkmarkCircle, flashOutline } from 'ionicons/icons';
 import { AppRoutes } from 'src/constants/AppRoutes';
 import { Assets } from 'src/constants/Assets';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Account, GetAccountsQuerySchema, GetAccountsResponse, GetOrganizationQuerySchema, GetOrganizationResponse } from 'src/app/shared/services/client/modules/organization/api/organization_pb';
+import { Account, GetAccountsQuerySchema, GetAccountsResponse, GetEnabledPaymentMethodsQuerySchema, GetOrganizationQuerySchema, GetOrganizationResponse } from 'src/app/shared/services/client/modules/organization/api/organization_pb';
 import { Location } from '@angular/common';
 import { OrganizationService } from '../organization.service';
 import { create } from '@bufbuild/protobuf';
@@ -36,17 +36,14 @@ export class OrganizationPage implements OnInit {
   readonly honeyImage: string = Assets.Images.honey
   readonly cesspoolImage: string = Assets.Images.cesspool
   readonly dashboardPage: string = AppRoutes.Dashboard()
-  // readonly organizationSettingsPage: string = AppRoutes.OrganizationSettings(null)
-  // readonly organizationCreateAccountPage: string = AppRoutes.OrganizationCreateAccount()
+  readonly storefrontIcon: string =  Assets.Images.storefront
   isSearchOn: boolean = false
   
 
   limit = BigInt(100)
   offsetId = BigInt(0)
   filterText: string = ""
-  // organization: GetOrganizationsResponse_Organization | null = null
-  organization: GetOrganizationResponse | null = null
-
+  organization =  signal<GetOrganizationResponse | null>(null)
   accounts: GetAccountsResponse | undefined
   isFetchingAccounts: boolean = false
   vehicles: GetVehiclesResponse | undefined
@@ -54,33 +51,56 @@ export class OrganizationPage implements OnInit {
   orders: GetOrganizationOrdersResponse | undefined
   isFetchingOrders: boolean = false
   OrderType = OrderType
+  paymentMethods = computed<PaymentMethodCard[]>(() => [
+    {
+      id: PaymentMethod.PAYPAL,
+      title: 'PayPal',
+      subtitle: 'Accept cards & PayPal accounts',
+      icon: 'logo-paypal',
+      theme: PaymentMethod.PAYPAL,
+      configured: this.organizationService.enabledPaymentMethods().has(PaymentMethod.PAYPAL),
+      url: AppRoutes.PaymentMethodEditPaypal(this.organization()?.id?.toString() ?? null)
+    },
+    {
+      id: PaymentMethod.BITCOIN_LIGHTNING,
+      title: 'Bitcoin (Lightning)',
+      subtitle: 'Instant, low-fee BTC payments',
+      icon: 'flash-outline',
+      theme: PaymentMethod.BITCOIN_LIGHTNING,
+      configured: this.organizationService.enabledPaymentMethods().has(PaymentMethod.BITCOIN_LIGHTNING),
+      url: AppRoutes.PaymentMethodEditBitcoinLightning(this.organization()?.id?.toString() ?? null)
+    },
+    {
+      id: PaymentMethod.BITCOIN,
+      title: 'Bitcoin',
+      subtitle: 'On-chain BTC wallet payments',
+      icon: 'logo-bitcoin',
+      theme: PaymentMethod.BITCOIN,
+      configured: this.organizationService.enabledPaymentMethods().has(PaymentMethod.BITCOIN),
+      url: AppRoutes.PaymentMethodEditBitcoin(this.organization()?.id?.toString() ?? null)
+    },
+  ])
 
   constructor(private location: Location, private router: Router, private route: ActivatedRoute, private organizationService: OrganizationService) {
-    addIcons({starOutline, star, starHalf, cubeOutline, settingsOutline, basketOutline, carOutline, peopleOutline, libraryOutline, personOutline, add, albumsOutline, waterOutline, eggOutline, cardOutline, logoPaypal, logoBitcoin, searchOutline, refreshOutline })
+    addIcons({starOutline, star, starHalf, cubeOutline, flashOutline, settingsOutline, basketOutline, carOutline, checkmarkCircle, peopleOutline, libraryOutline, personOutline, add, albumsOutline, waterOutline, eggOutline, cardOutline, logoPaypal, logoBitcoin, searchOutline, refreshOutline })
   }
 
   async ngOnInit() {
-    const organizationId = this.route.snapshot.paramMap.get('organizationId')
-    const requestBody = create(GetOrganizationQuerySchema, {
-      organizationId: BigInt(organizationId),
-    })
-    this.organization = await this.organizationService.getOrganization(requestBody)
-
-    // this.organization = this.location.getState() as GetOrganizationsResponse_Organization
-    this.refreshAccounts()
-    // if(this.organization === undefined){
-
-    // }
+    try{
+      const organizationId = this.route.snapshot.paramMap.get('organizationId')
+      const requestBody = create(GetOrganizationQuerySchema, {
+        organizationId: BigInt(organizationId),
+      })
+      this.organization.set(await this.organizationService.getOrganization(requestBody))
+      this.refreshAccounts()
+    }
+    catch(err){
+      // TODO: Display error if organization not found or connection error
+    }
   }
 
   async ngAfterViewInit(){
-    const organizationId = this.route.snapshot.paramMap.get('id');
-    // TODO: Fetch organization]
-    // const response = await this.organizationService.getOrganization(create(GetOrganizationQuerySchema, {
-    //   organizationId: BigInt(organizationId),
-    // }))
-
-    // response.responseBody
+    
   }
 
   async refresh(){
@@ -96,7 +116,7 @@ export class OrganizationPage implements OnInit {
       this.accounts = await this.organizationService.getAccounts(
         create(
             GetAccountsQuerySchema, {
-            organizationId: this.organization.id,
+            organizationId: this.organization().id,
             pagination: {
               limit: this.limit,
               filterText: this.isSearchOn ? this.filterText : "",
@@ -122,7 +142,7 @@ export class OrganizationPage implements OnInit {
       this.vehicles = await this.organizationService.getVehicles(
         create(
             GetVehiclesQuerySchema, {
-            organizationId: this.organization.id,
+            organizationId: this.organization().id,
             pagination: {
               limit: BigInt(100),
               filterText: this.isSearchOn ? this.filterText : "",
@@ -140,6 +160,16 @@ export class OrganizationPage implements OnInit {
     }
   }
 
+  async refreshPaymentMethods(){
+    // const enabledPaymentMethods = await this.organizationService.getEnabledPaymentMethods(
+    //   create(GetEnabledPaymentMethodsQuerySchema, {
+    //     organizationId: BigInt(this.organization().id)
+    //   })
+    // )
+    // this.enabledPaymentMethods.set(new Set(enabledPaymentMethods.paymentMethods))
+    await this.organizationService.refreshPaymentMethods(BigInt(this.organization().id))
+  }
+
   async refreshOrders(){
     try{
       if(this.orders === undefined){
@@ -148,7 +178,7 @@ export class OrganizationPage implements OnInit {
       this.orders = await this.organizationService.getOrders(
         create(
             GetOrganizationOrdersQuerySchema, {
-            organizationId: this.organization.id,
+            organizationId: this.organization().id,
             pagination: {
               limit: this.limit,
               filterText: this.isSearchOn ? this.filterText : "",
@@ -176,11 +206,11 @@ export class OrganizationPage implements OnInit {
   }
 
   goToSettings(){
-    this.router.navigateByUrl(AppRoutes.OrganizationSettings(this.organization.id.toString()))
+    this.router.navigateByUrl(AppRoutes.OrganizationSettings(this.organization().id.toString()))
   }
 
   goToAddVehiclePage(){
-    this.router.navigateByUrl(AppRoutes.VehiclesCreate(this.organization.id.toString())),
+    this.router.navigateByUrl(AppRoutes.VehiclesCreate(this.organization().id.toString())),
     {
       state: {
         organization: this.organization
@@ -189,10 +219,10 @@ export class OrganizationPage implements OnInit {
   }
 
   goToEditVehiclePage(vehicle: Vehicle){
-    this.router.navigateByUrl(`${AppRoutes.VehiclesEdit(this.organization.id.toString(), vehicle.vehicleId)}`, 
+    this.router.navigateByUrl(`${AppRoutes.VehiclesEdit(this.organization().id.toString(), vehicle.vehicleId)}`, 
     {
       state: {
-        organizationId: this.organization.id, // TODO: Set organization id correctlu
+        organizationId: this.organization().id, // TODO: Set organization id correctlu
         // organization: this.organization,
         vehicle,
       }
@@ -200,7 +230,7 @@ export class OrganizationPage implements OnInit {
   }
 
   goToEditMPaymentMethodPaypalPage(){
-    this.router.navigateByUrl(AppRoutes.PaymentMethodEditPaypal(this.organization.id.toString()),
+    this.router.navigateByUrl(AppRoutes.PaymentMethodEditPaypal(this.organization().id.toString()),
     {
       state: {
         selectedPaymentMethod: PaymentMethod.PAYPAL
@@ -223,13 +253,13 @@ export class OrganizationPage implements OnInit {
 
   createAccount(){
     this.router.navigateByUrl(
-      AppRoutes.OrganizationCreateAccount(this.organization.id.toString())
+      AppRoutes.OrganizationCreateAccount(this.organization().id.toString())
     )
   }
 
   editAccount(account: Account){
     this.router.navigateByUrl(
-      AppRoutes.OrganizationEditAccount(this.organization.id.toString(), account.accountId), {
+      AppRoutes.OrganizationEditAccount(this.organization().id.toString(), account.accountId), {
         state: account
       }
     )
@@ -252,8 +282,29 @@ export class OrganizationPage implements OnInit {
   }
 
   navigateToAddEdit(orderType: OrderType){
-    this.router.navigateByUrl(AppRoutes.OrganizationAddEditOrderType(this.organization.id.toString()).replace(":organizationId", this.organization.id.toString()), {
+    this.router.navigateByUrl(AppRoutes.OrganizationAddEditOrderType(this.organization().id.toString()).replace(":organizationId", this.organization().id.toString()), {
       state: { orderType }
     })
   }
+
+  onSelectPaymentMethod(method: PaymentMethodCard): void {
+    this.router.navigateByUrl(method.url,     {
+      state: {
+        selectedPaymentMethod: method.id,
+        isEnabled: method.configured
+      }
+    })
+  }
+
+  PaymentMethod = PaymentMethod
+}
+
+interface PaymentMethodCard {
+  id: PaymentMethod
+  title: string
+  subtitle: string
+  icon: string
+  theme: PaymentMethod
+  configured: boolean
+  url: string
 }

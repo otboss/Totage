@@ -1,2 +1,167 @@
-<!-- TODO: Title of this page should be "Connect you Paypal". Generate a simple form with two fields and a submit button. One for rest_sdk_client_id key and one for rest_sdk_secret. Use add edit vehicle page component 
- for established conventions of  how form and respective fields should be constructed, services, validation etc. -->
+<ion-content class="paypal-config-content">
+  <div class="page-wrapper">
+    <!-- 1. Enable / Disable Toggle Card -->
+    <div class="section-block">
+      <ion-card class="config-card">
+        <div class="toggle-card-inner">
+          <div class="paypal-icon-circle" aria-hidden="true">
+            <ion-icon name="logo-paypal"></ion-icon>
+          </div>
+
+          <div class="toggle-copy">
+            <h2 class="toggle-title">Enable PayPal Payments</h2>
+            <p class="toggle-subtitle">Accept PayPal and card payments</p>
+          </div>
+
+          <ion-toggle
+            [checked]="isEnabled()"
+            [disabled]="isSubmitting()"
+            (ionChange)="onToggleChange($event)"
+            aria-label="Enable PayPal Payments"
+          ></ion-toggle>
+        </div>
+      </ion-card>
+    </div>
+
+    <!-- 2. Instructions Card -->
+    <div class="section-block">
+      <h3 class="section-heading">How to get your credentials</h3>
+
+      <ion-card class="config-card">
+        <div class="instructions-inner">
+          <ol class="steps-list">
+            <li class="step-row">
+              <span class="step-badge">1</span>
+              <span class="step-text">Sign in to paypal.com</span>
+            </li>
+            <li class="step-row">
+              <span class="step-badge">2</span>
+              <span class="step-text">
+                Open Apps &amp; Credentials and select Live
+              </span>
+            </li>
+            <li class="step-row">
+              <span class="step-badge">3</span>
+              <span class="step-text">
+                Create or select an app to view your keys
+              </span>
+            </li>
+            <li class="step-row">
+              <span class="step-badge">4</span>
+              <span class="step-text">
+                Copy your Client ID &amp; Secret below and press Submit
+              </span>
+            </li>
+          </ol>
+
+          <ion-button
+            expand="block"
+            fill="outline"
+            class="portal-link-btn"
+            href="https://paypal.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Open PayPal Developer Portal</span>
+            <ion-icon
+              slot="end"
+              name="open-outline"
+              aria-hidden="true"
+            ></ion-icon>
+          </ion-button>
+        </div>
+      </ion-card>
+    </div>
+
+    <!-- 3. API Credentials Form Section -->
+    <div class="section-block" [class.disabled-section]="!isEnabled()">
+      <h3 class="section-heading">API Credentials</h3>
+
+      <!-- Client ID -->
+      <div class="field-group">
+        <label class="field-label" for="paypal-client-id">Client ID</label>
+        <div class="outlined-input-box" [class.has-error]="clientIdError()">
+          <ion-input
+            id="paypal-client-id"
+            type="text"
+            placeholder="Paste your PayPal Client ID"
+            [value]="clientId()"
+            [disabled]="!isEnabled() || isSubmitting() || isBackendEnabled()"
+            (ionInput)="onClientIdInput($event)"
+            (ionBlur)="clientIdTouched.set(true)"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+          ></ion-input>
+        </div>
+
+        @if (clientIdError(); as error) {
+          <p class="error-note">
+            <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+            <span>{{ error }}</span>
+          </p>
+        }
+      </div>
+
+      <!-- Client Secret -->
+      <div class="field-group">
+        <label class="field-label" for="paypal-client-secret">
+          Client Secret
+        </label>
+        <div class="outlined-input-box" [class.has-error]="clientSecretError()">
+          <ion-input
+            id="paypal-client-secret"
+            [type]="showSecret() ? 'text' : 'password'"
+            placeholder="Paste your PayPal Client Secret"
+            [value]="clientSecret()"
+            [disabled]="!isEnabled() || isSubmitting() || isBackendEnabled()"
+            (ionInput)="onClientSecretInput($event)"
+            (ionBlur)="clientSecretTouched.set(true)"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+          ></ion-input>
+
+          <button
+            type="button"
+            class="visibility-toggle-btn"
+            [disabled]="!isEnabled() || isSubmitting()"
+            (click)="toggleSecretVisibility()"
+            [attr.aria-label]="
+              showSecret() ? 'Hide client secret' : 'Show client secret'
+            "
+          >
+            <ion-icon
+              [name]="showSecret() ? 'eye-off-outline' : 'eye-outline'"
+            ></ion-icon>
+          </button>
+        </div>
+
+        @if (clientSecretError(); as error) {
+          <p class="error-note">
+            <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+            <span>{{ error }}</span>
+          </p>
+        }
+
+        <p class="helper-note">
+          Only Live credentials will process real customer payments.
+        </p>
+      </div>
+    </div>
+
+    <!-- 4. Submit Action (Only active when PayPal is toggled ON and validation passes) -->
+    @if (isEnabled()) {
+      <div class="submit-wrapper">
+        <ion-button
+          expand="block"
+          class="submit-btn"
+          [disabled]="!isFormValid() || isSubmitting() || isBackendEnabled()"
+          (click)="onSubmit()"
+        >
+          {{ isSubmitting() ? 'Saving...' : 'Save & Enable PayPal' }}
+        </ion-button>
+      </div>
+    }
+  </div>
+</ion-content>

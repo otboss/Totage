@@ -21,31 +21,62 @@
 
     <div class="organization-page-container">
       <div class="organization-desc">
+        <!-- Circular Logo Avatar with Verified Badge -->
         <div class="organization-logo-container">
-    
+          <div class="organization-avatar">
+            <!-- @if (organization()?.avatar.imageData) {
+              <img
+                [src]="organization()?.avatar.imageData"
+                [alt]="organization()?.organizationName || 'Organization logo'"
+              />
+            } @else { -->
+              <ion-icon
+                [src]="storefrontIcon"
+                class="default-org-icon"
+                aria-hidden="true"
+              ></ion-icon>
+            <!-- } -->
+          </div>
+
+          <div class="verified-badge" aria-label="Verified Organization">
+            <ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>
+          </div>
         </div>
-        <div>
-          {{ organization.organizationName ?? "" }}
+
+        <!-- Organization Name -->
+        <h1 class="organization-title">
+          {{ organization()?.organizationName ?? '' }}
+        </h1>
+
+        <!-- Star Rating Row -->
+        <div class="organization-desc--rating" aria-label="Organization rating">
+          @for (num of [1, 2, 3, 4, 5]; track num) {
+            @if (isHalfRating(organization()?.rating, num)) {
+              <ion-icon name="star-half" color="warning"></ion-icon>
+            } @else if (organization()?.rating >= num) {
+              <ion-icon name="star" color="warning"></ion-icon>
+            } @else {
+              <ion-icon name="star-outline" color="warning"></ion-icon>
+            }
+          }
         </div>
-        <div class="organization-desc--rating">
-                    @for (num of [1, 2, 3, 4, 5]; track num) {
-                      @if(isHalfRating(organization.rating, num)){
-                        <ion-icon name="star-half" color="warning"></ion-icon>
-                      }
-                      @else if(organization.rating >= num){
-                        <ion-icon name="star" color="warning"></ion-icon>
-                      } 
-                      @else{
-                        <ion-icon name="star-outline" color="warning"></ion-icon>
-                      }
-                    }
-          <!-- <ion-icon name="star-outline"></ion-icon>
-          <ion-icon name="star-outline"></ion-icon>
-          <ion-icon name="star-outline"></ion-icon>
-          <ion-icon name="star-outline"></ion-icon>
-          <ion-icon name="star-outline"></ion-icon> -->
-        </div>
+
+        <!-- Location & Numeric Rating Subtitle -->
+        @if (organization()?.address.rawAddress || organization()?.rating) {
+          <p class="organization-meta">
+            @if (organization()?.address.rawAddress) {
+              <span>{{ organization()?.address.rawAddress }}</span>
+            }
+            @if (organization()?.address.rawAddress && organization()?.rating) {
+              <span class="meta-dot">•</span>
+            }
+            @if (organization()?.rating) {
+              <span>{{ organization()?.rating }} Rating</span>
+            }
+          </p>
+        }
       </div>
+
     </div>
 
     <!-- <div class="tabs-container">
@@ -61,28 +92,53 @@
         </div>
       </div>
     </div> -->
-    <ion-segment [scrollable]="true" value="Accounts" (ionChange)="setCurrentTab($event)">
-      <ion-segment-button value="Accounts" (click)="isSearchOn = false; accounts = undefined; refreshAccounts()">
-        <ion-icon name="people-outline"></ion-icon>
-        <!-- <ion-label>Accounts</ion-label> -->
-      </ion-segment-button>
-      <ion-segment-button value="Vehicles" (click)="isSearchOn = false; vehicles = undefined; refreshVehicles()">
-        <ion-icon name="car-outline"></ion-icon>
-        <!-- <ion-label>Vehicles</ion-label> -->
-      </ion-segment-button>
-      <ion-segment-button value="Categories" (click)="isSearchOn = false">
-        <ion-icon name="library-outline"></ion-icon>
-        <!-- <ion-label>Categories</ion-label> -->
-      </ion-segment-button>
-      <ion-segment-button value="Payment" (click)="isSearchOn = false">
-        <ion-icon name="card-outline"></ion-icon>
-        <!-- <ion-label>Payment</ion-label> -->
-      </ion-segment-button>
-      <ion-segment-button value="Orders" (click)="isSearchOn = false; orders = undefined; refreshOrders()">
-        <ion-icon name="basket-outline"></ion-icon>
-        <!-- <ion-label>Orders</ion-label> -->
-      </ion-segment-button>
-    </ion-segment>
+<div class="org-tabs-banner">
+  <ion-segment
+    value="Accounts"
+    class="org-segment"
+    (ionChange)="setCurrentTab($event)"
+  >
+    <ion-segment-button
+      value="Accounts"
+      (click)="isSearchOn = false; accounts = undefined; refreshAccounts()"
+    >
+      <ion-icon name="people-outline"></ion-icon>
+      <ion-label>Accounts</ion-label>
+    </ion-segment-button>
+
+    <ion-segment-button
+      value="Vehicles"
+      (click)="isSearchOn = false; vehicles = undefined; refreshVehicles()"
+    >
+      <ion-icon name="car-outline"></ion-icon>
+      <ion-label>Vehicles</ion-label>
+    </ion-segment-button>
+
+    <ion-segment-button
+      value="Categories"
+      (click)="isSearchOn = false"
+    >
+      <ion-icon name="library-outline"></ion-icon>
+      <ion-label>Categories</ion-label>
+    </ion-segment-button>
+
+    <ion-segment-button
+      value="Payment"
+      (click)="isSearchOn = false; refreshPaymentMethods()"
+    >
+      <ion-icon name="card-outline"></ion-icon>
+      <ion-label>Payment</ion-label>
+    </ion-segment-button>
+
+    <ion-segment-button
+      value="Orders"
+      (click)="isSearchOn = false; orders = undefined; refreshOrders()"
+    >
+      <ion-icon name="basket-outline"></ion-icon>
+      <ion-label>Orders</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+</div>
     
   <!-- <ion-content style="height: 60px;">
     <ion-tabs #myTabs (ionTabsDidChange)="setCurrentTab()">
@@ -146,25 +202,48 @@
       }
       @if(accounts !== undefined && isFetchingAccounts === false){
         @for(account of accounts.accounts; track $index){
-          <ion-card class="ion-activatable ripple-parent account-card" (click)="editAccount(account)">
-            <div class="organization-logo">
-              <div class="account-image-border">
-                <ion-icon name="person-outline"></ion-icon>
-              </div>
-            </div>
-            <div class="account-card-desc">
-              <div>
-                <ion-text class="account-card--name">{{ account.firstName + " " + account.lastName }}</ion-text>
-              </div>
-              <div>
-                <ion-text > {{ account.isAdmin ? "Admin" : "" }} </ion-text>
-              </div>
-              <div>
-                <ion-text >{{ account.email }}</ion-text>
-              </div>
-            </div>
-            <ion-ripple-effect></ion-ripple-effect>
-          </ion-card>
+<ion-card
+  class="ion-activatable ripple-parent account-card"
+  (click)="editAccount(account)"
+>
+  <div class="account-card-inner">
+    <!-- Left Initials Avatar -->
+    <div class="account-avatar" aria-hidden="true">
+      @if (account.firstName || account.lastName) {
+        <span>
+          {{ (account.firstName?.[0] || '') + (account.lastName?.[0] || '') }}
+        </span>
+      } @else {
+        <ion-icon name="person-outline"></ion-icon>
+      }
+    </div>
+
+    <!-- Middle Name & Email -->
+    <div class="account-card-desc">
+      <div class="account-name-row">
+        <ion-text class="account-card--name">
+          {{ account.firstName + ' ' + account.lastName }}
+        </ion-text>
+      </div>
+
+      <div class="account-email-row">
+        <ion-text class="account-card--email">
+          {{ account.email }}
+        </ion-text>
+      </div>
+    </div>
+
+    <!-- Rightmost Admin Pill -->
+    @if (account.isAdmin) {
+      <div class="account-card-end">
+        <span class="role-pill admin">Admin</span>
+      </div>
+    }
+  </div>
+
+  <ion-ripple-effect></ion-ripple-effect>
+</ion-card>
+
         }
       }
 
@@ -528,57 +607,48 @@
           </div>
         </div>
       }
-      <ion-card class="ion-activatable ripple-parent account-card">
-        <div class="payment-method-logo">
-          <div class="account-image-border">
-            <ion-icon name="logo-paypal"></ion-icon>
-          </div>
-        </div>
-        <div class="account-card-desc">
-          <div>
-            <ion-text class="account-card--name">Paypal</ion-text>
-          </div>
-          <div>
-            <ion-text class="configured-text">Configured</ion-text>
-          </div>
-        </div>
-        <ion-ripple-effect></ion-ripple-effect>
-      </ion-card>
 
-      <ion-card class="ion-activatable ripple-parent account-card">
-        <div class="payment-method-logo">
-          <div class="account-image-border">
-            <ion-icon name="logo-bitcoin"></ion-icon>
-          </div>
-        </div>
-        <div class="account-card-desc">
-          <div>
-            <ion-text class="account-card--name">Bitcoin (Lightning)</ion-text>
-          </div>
-          <div>
-            <ion-text >Not Configured</ion-text>
-          </div>
-        </div>
-        <ion-ripple-effect></ion-ripple-effect>
-      </ion-card>
+      <div class="payment-methods-list">
+        @for (method of paymentMethods(); track method.id) {
+          <ion-card
+            class="ion-activatable ripple-parent payment-card"
+            (click)="onSelectPaymentMethod(method)"
+          >
+            <div class="payment-card-inner">
+              <div
+                class="payment-icon-circle"
+                [class.paypal]="method.theme === PaymentMethod.PAYPAL"
+                [class.bitcoin]="method.theme === PaymentMethod.BITCOIN"
+                [class.bitcoin-lightning]="method.theme === PaymentMethod.BITCOIN_LIGHTNING"
+                aria-hidden="true"
+              >
+                <ion-icon [name]="method.icon"></ion-icon>
+              </div>
 
-      <ion-card class="ion-activatable ripple-parent account-card">
-        <div class="payment-method-logo">
-          <div class="account-image-border">
-            <ion-icon name="logo-bitcoin"></ion-icon>
-          </div>
-        </div>
-        <div class="account-card-desc">
-          <div>
-            <ion-text class="account-card--name">Bitcoin</ion-text>
-          </div>
-          <div>
-            <ion-text >Not Configured</ion-text>
-          </div>
-        </div>
-        <ion-ripple-effect></ion-ripple-effect>
-      </ion-card>
+              <div class="payment-details">
+                <h3 class="payment-title">{{ method.title }}</h3>
+                <p class="payment-subtitle">{{ method.subtitle }}</p>
+              </div>
 
+              <div class="payment-status-end">
+                @if (method.configured) {
+                  <span class="status-pill configured">
+                    <ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>
+                    <span>Configured</span>
+                  </span>
+                } @else {
+                  <span class="status-pill setup">
+                    <ion-icon name="add" aria-hidden="true"></ion-icon>
+                    <span>Set Up</span>
+                  </span>
+                }
+              </div>
+            </div>
+
+            <ion-ripple-effect></ion-ripple-effect>
+          </ion-card>
+        }
+      </div>
     }
 
     @if(activeTabName == "Orders"){

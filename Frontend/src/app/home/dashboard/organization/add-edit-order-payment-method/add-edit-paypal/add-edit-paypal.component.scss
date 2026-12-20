@@ -1,0 +1,245 @@
+.paypal-config-content {
+  --background: var(--ion-color-light, #f8fafc);
+}
+
+.section-block {
+  padding: 0 0 20px;
+  transition: opacity 0.2s ease;
+
+  &.disabled-section {
+    opacity: 0.55;
+  }
+}
+
+.section-heading {
+  margin: 0;
+  padding: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ion-text-color, #111827);
+  line-height: 1.3;
+}
+
+.config-card {
+  margin: 0;
+  width: 100%;
+  border-radius: 14px;
+  background: var(--ion-card-background, #ffffff);
+  border: 1px solid var(--ion-color-step-150, #e5e7eb);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+/* =========================================================
+   1. Top Toggle Card
+   ========================================================= */
+.toggle-card-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+}
+
+.paypal-icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 112, 224, 0.1);
+  color: #0070e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 22px;
+  }
+}
+
+.toggle-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.toggle-title {
+  margin: 0;
+  padding: 0 0 2px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ion-text-color, #111827);
+  line-height: 1.3;
+}
+
+.toggle-subtitle {
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ion-color-medium-shade, #6b7280);
+  line-height: 1.35;
+}
+
+/* =========================================================
+   2. Instructions Card (Updated to match Bitcoin/Lightning badges)
+   ========================================================= */
+.instructions-inner {
+  padding: 18px 16px 16px;
+}
+
+.steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.step-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(56, 128, 255, 0.1);
+  border: 1.5px solid var(--ion-color-primary, #3880ff);
+  color: var(--ion-color-primary, #3880ff);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ion-text-color, #1f2937);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.portal-link-btn {
+  margin: 0;
+  --border-color: var(--ion-color-primary, #3880ff);
+  --border-width: 1px;
+  --border-radius: 10px;
+  --background: var(--ion-background-color, #ffffff);
+  --color: var(--ion-color-primary, #3880ff);
+  --padding-top: 11px;
+  --padding-bottom: 11px;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+
+  ion-icon[slot='end'] {
+    font-size: 16px;
+    padding-inline-start: 6px;
+  }
+}
+
+/* =========================================================
+   3. API Credentials Section
+   ========================================================= */
+.field-group {
+  padding: 0 0 16px;
+
+  &:last-of-type {
+    padding: 0;
+  }
+}
+
+.field-label {
+  display: block;
+  padding: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ion-text-color, #1f2937);
+  text-align: left;
+}
+
+.outlined-input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 12px;
+  border-radius: 10px;
+  background: var(--ion-background-color, #ffffff);
+  border: 1px solid var(--ion-color-step-250, #d1d5db);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: var(--ion-color-primary, #3880ff);
+    box-shadow: 0 0 0 3px rgba(56, 128, 255, 0.12);
+  }
+
+  ion-input {
+    --padding-start: 0;
+    --padding-end: 0;
+    --padding-top: 10px;
+    --padding-bottom: 10px;
+    --placeholder-color: var(--ion-color-medium, #9ca3af);
+    --placeholder-opacity: 1;
+    font-size: 14.5px;
+    color: var(--ion-text-color, #111827);
+  }
+}
+
+.visibility-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ion-color-medium-shade, #6b7280);
+  cursor: pointer;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 20px;
+  }
+
+  &:active {
+    background: var(--ion-color-light, #f3f4f6);
+  }
+}
+
+.helper-note {
+  margin: 0;
+  padding: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ion-color-medium-shade, #6b7280);
+  line-height: 1.4;
+  text-align: left;
+}
+
+/* =========================================================
+   4. Primary Submit Button
+   ========================================================= */
+.submit-wrapper {
+  padding: 4px 0 0;
+}
+
+.submit-btn {
+  margin: 0;
+  --border-radius: 10px;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}

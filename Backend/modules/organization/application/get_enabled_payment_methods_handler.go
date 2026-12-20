@@ -30,9 +30,10 @@ func (s *Handlers) GetEnabledPaymentMethodsHandler(
 	var enabledPaymentMethods []common.PaymentMethod
 
 	_, err = db_organization.Query.GetBitcoinCredentialByOrganizationID(ctx, req.Msg.OrganizationId)
-	if err == pgx.ErrNoRows {
+	if err == nil {
 		enabledPaymentMethods = append(enabledPaymentMethods, common.PaymentMethod_BITCOIN)
-	} else if err != nil {
+	}
+	if err != nil && err != pgx.ErrNoRows {
 		return nil, connect.NewError(
 			connect.CodeInternal,
 			errors.New("internal server error"),
@@ -40,9 +41,10 @@ func (s *Handlers) GetEnabledPaymentMethodsHandler(
 	}
 
 	_, err = db_organization.Query.GetPayPalCredentialByOrganizationID(ctx, req.Msg.OrganizationId)
-	if err == pgx.ErrNoRows {
+	if err == nil {
 		enabledPaymentMethods = append(enabledPaymentMethods, common.PaymentMethod_PAYPAL)
-	} else if err != nil {
+	}
+	if err != nil && err != pgx.ErrNoRows {
 		return nil, connect.NewError(
 			connect.CodeInternal,
 			errors.New("internal server error"),
@@ -50,9 +52,10 @@ func (s *Handlers) GetEnabledPaymentMethodsHandler(
 	}
 
 	_, err = db_organization.Query.GetBitcoinLightningCredentialByOrganizationID(ctx, req.Msg.OrganizationId)
-	if err == pgx.ErrNoRows {
+	if err == nil {
 		enabledPaymentMethods = append(enabledPaymentMethods, common.PaymentMethod_BITCOIN_LIGHTNING)
-	} else if err != nil {
+	}
+	if err != nil && err != pgx.ErrNoRows {
 		return nil, connect.NewError(
 			connect.CodeInternal,
 			errors.New("internal server error"),

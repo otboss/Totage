@@ -1,10 +1,12 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { createClient } from '@connectrpc/connect';
 import { environment } from 'src/environments/environment';
-import { CreateOrganizationCommand, GetAccountsQuery, GetOrganizationQuery, GetOrganizationsQuery, OrganizationService as OrganizationServ } from '../../shared/services/client/modules/organization/api/organization_pb';
+import { CreateOrganizationCommand, GetAccountsQuery, GetEnabledPaymentMethodsQuery, GetEnabledPaymentMethodsQuerySchema, GetOrganizationQuery, GetOrganizationsQuery, OrganizationService as OrganizationServ } from '../../shared/services/client/modules/organization/api/organization_pb';
 import { CreateRentalVehicleCommand, CreateTruckCommand, GeocodingQuery, GetRentalVehiclesQuery, GetTrucksQuery, GetVehiclesQuery, LogisticService, ReverseGeocodingQuery } from 'src/app/shared/services/client/modules/logistic/api/logistic_pb';
 import { UserSessionService } from 'src/app/user-session.service';
 import { GetOrganizationOrdersQuery, OrderService } from 'src/app/shared/services/client/modules/order/api/order_pb';
+import { PaymentMethod } from 'src/app/shared/services/client/shared/api/payment_method_pb';
+import { create } from '@bufbuild/protobuf';
 
 @Injectable({
   providedIn: 'root',
@@ -12,9 +14,19 @@ import { GetOrganizationOrdersQuery, OrderService } from 'src/app/shared/service
 export class OrganizationService {
 
   private userSessionService: UserSessionService
+  enabledPaymentMethods = signal<Set<PaymentMethod>>(new Set())
 
   constructor(){
     this.userSessionService = inject(UserSessionService)
+  }
+
+  async refreshPaymentMethods(organizationId: bigint){
+    const enabledPaymentMethods = await this.getEnabledPaymentMethods(
+      create(GetEnabledPaymentMethodsQuerySchema, {
+        organizationId: organizationId
+      })
+    )
+    this.enabledPaymentMethods.set(new Set(enabledPaymentMethods.paymentMethods))
   }
 
   async createOrganization(requestBody: CreateOrganizationCommand){
@@ -92,7 +104,16 @@ export class OrganizationService {
       headers: {
         "Authorization": `Bearer ${this.userSessionService.getAuthToken().jwtToken}`
       }
-    }) 
+    })
+  }
+
+  private async getEnabledPaymentMethods(requestBody: GetEnabledPaymentMethodsQuery){
+    const client = createClient(OrganizationServ, environment.connectTransport)
+    return await client.getEnabledPaymentMethodsHandler(requestBody,{
+      headers: {
+        "Authorization": `Bearer ${this.userSessionService.getAuthToken().jwtToken}`
+      }
+    })
   }
   
 }

@@ -116,9 +116,8 @@ export class AddEditVehiclePage implements OnInit {
 
   async ngOnInit() {
     try{
-      const navigation = this.router.currentNavigation();
-      this.vehicle = <Vehicle>navigation?.extras?.state?.vehicle ?? null
-      this.organizationId = <bigint>navigation?.extras?.state?.organizationId ?? null
+      this.vehicle = <Vehicle>history.state?.vehicle ?? null
+      this.organizationId = <bigint>history.state?.organizationId ?? null
       const vehicleId = this.route.snapshot.paramMap.get('vehicleId')
 
       if(this.vehicle !== null){

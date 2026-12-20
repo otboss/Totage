@@ -1,0 +1,171 @@
+.bitcoin-config-content {
+  --background: var(--ion-color-light, #f8fafc);
+}
+
+.section-block {
+  padding: 0 0 22px;
+}
+
+.section-heading {
+  margin: 0;
+  padding: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ion-text-color, #111827);
+  line-height: 1.3;
+}
+
+.config-card {
+  margin: 0;
+  width: 100%;
+  border-radius: 14px;
+  background: var(--ion-card-background, #ffffff);
+  border: 1px solid var(--ion-color-step-150, #e5e7eb);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+/* Top Toggle Card */
+.toggle-card-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+}
+
+.bitcoin-icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(247, 147, 26, 0.12);
+  color: #f7931a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 22px;
+  }
+}
+
+.toggle-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.toggle-title {
+  margin: 0;
+  padding: 0 0 2px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ion-text-color, #111827);
+  line-height: 1.3;
+}
+
+.toggle-subtitle {
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ion-color-medium-shade, #6b7280);
+  line-height: 1.35;
+}
+
+/* How It Works Steps Card */
+.how-it-works-inner {
+  padding: 18px 16px;
+}
+
+.steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.step-number-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(56, 128, 255, 0.1);
+  border: 1.5px solid var(--ion-color-primary, #3880ff);
+  color: var(--ion-color-primary, #3880ff);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.step-title {
+  margin: 0;
+  padding: 0 0 3px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ion-text-color, #111827);
+  line-height: 1.3;
+}
+
+.step-description {
+  margin: 0;
+  padding: 0;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ion-color-medium-shade, #4b5563);
+  line-height: 1.45;
+}
+
+/* Accessing Your Funds Callout */
+.funds-callout-box {
+  border-radius: 14px;
+  background: rgba(247, 147, 26, 0.08);
+  border: 1px solid rgba(247, 147, 26, 0.28);
+  padding: 16px;
+  text-align: left;
+}
+
+.callout-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 6px;
+}
+
+.callout-key-icon {
+  font-size: 18px;
+  color: #d97706;
+  flex-shrink: 0;
+}
+
+.callout-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ion-text-color, #111827);
+  line-height: 1.3;
+}
+
+.callout-description {
+  margin: 0;
+  padding: 0;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ion-color-medium-shade, #374151);
+  line-height: 1.45;
+}

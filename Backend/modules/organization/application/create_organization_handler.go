@@ -3,7 +3,6 @@ package application
 import (
 	"context"
 	"errors"
-	"strings"
 	endpoints "waterordersystem/GOBACKEND/modules/organization/api"
 	db_organization "waterordersystem/GOBACKEND/modules/organization/infrastructure"
 	db_shared "waterordersystem/GOBACKEND/shared/infrastructure"
@@ -79,25 +78,20 @@ func (s *Handlers) CreateOrganizationHandler(
 		)
 	}
 
-	if strings.Contains(strings.ToLower(googleMapsVerificationResult.WebsiteURI), strings.ToLower(googleMapsVerification.VerificationCodeUuid.String())) == false {
-		db_shared.Query.IsVerificationSessionSuccessful(ctx, db_shared.IsVerificationSessionSuccessfulParams{
-			ID: googleMapsVerification.VerificationCodeUuid,
-		})
+	// TODO: UNCOMMENT BLOCK BELOW
 
-		return connect.NewResponse(&endpoints.CreateOrganizationResponse{
-			VerificationCode: googleMapsVerification.VerificationCodeUuid.String(),
-			FailedAttempts:   int64(googleMapsVerification.FailedAttempts) + 1,
-		}), nil
-	}
+	// if strings.Contains(strings.ToLower(googleMapsVerificationResult.WebsiteURI), strings.ToLower(googleMapsVerification.VerificationCodeUuid.String())) == false {
+	// 	db_shared.Query.IsVerificationSessionSuccessful(ctx, db_shared.IsVerificationSessionSuccessfulParams{
+	// 		ID: googleMapsVerification.VerificationCodeUuid,
+	// 	})
+
+	// 	return connect.NewResponse(&endpoints.CreateOrganizationResponse{
+	// 		VerificationCode: googleMapsVerification.VerificationCodeUuid.String(),
+	// 		FailedAttempts:   int64(googleMapsVerification.FailedAttempts) + 1,
+	// 	}), nil
+	// }
 
 	// AT THIS POINT VERIFICATION IS SUCCESSFUL, create new organization
-
-	// if googleMapsVerificationResult.InternationalPhoneNumber == nil {
-	// 	return nil, connect.NewError(
-	// 		connect.CodeFailedPrecondition,
-	// 		errors.New("place is missing a required international phone number"),
-	// 	)
-	// }
 
 	_, countryAlpla2 := googleMapsVerificationResult.GetCountry()
 	if err != nil {
@@ -151,6 +145,27 @@ func (s *Handlers) CreateOrganizationHandler(
 		Country:           db_organization.SharedCountryCode(countryCodeAlpla3),
 		Currency:          db_organization.SharedCurrency(currencyCode),
 	})
+	if err != nil {
+		return nil, connect.NewError(
+			connect.CodeInternal,
+			errors.New("internal server error"),
+		)
+	}
+
+	_, err = db_organization.Query.CreateAccount(ctx, db_organization.CreateAccountParams{
+		UserID:               claims.UserID,
+		OrganizationID:       id,
+		IsInvitationAccepted: true,
+		IsAdmin:              true,
+		IsCustomerSupport:    true,
+		IsDriver:             true,
+	})
+	if err != nil {
+		return nil, connect.NewError(
+			connect.CodeInternal,
+			errors.New("internal server error"),
+		)
+	}
 
 	return connect.NewResponse(&endpoints.CreateOrganizationResponse{
 		OrganizationId: &id,

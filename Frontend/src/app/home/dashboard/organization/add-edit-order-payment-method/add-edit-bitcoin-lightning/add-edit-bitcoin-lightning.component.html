@@ -1,5 +1,125 @@
-<!-- TODO: This page should just be a simple form with a toggle that enables bitcoin support (accepting bitcoin payments) for the organization-->
+<ion-content class="lightning-config-content">
+  <div class="page-wrapper">
+    <!-- 1. Enable / Disable Toggle Card -->
+    <div class="section-block">
+      <ion-card class="config-card">
+        <div class="toggle-card-inner">
+          <div class="lightning-icon-circle" aria-hidden="true">
+            <ion-icon name="flash-outline"></ion-icon>
+          </div>
 
-<p>
-  add-edit-bitcoin-lightning works!
-</p>
+          <div class="toggle-copy">
+            <h2 class="toggle-title">Enable Lightning Payments</h2>
+            <p class="toggle-subtitle">Instant, low-fee BTC payments</p>
+          </div>
+
+          <ion-toggle
+            [checked]="isEnabled()"
+            [disabled]="isSubmitting()"
+            (ionChange)="onToggleChange($event)"
+            aria-label="Enable Lightning Payments"
+          ></ion-toggle>
+        </div>
+      </ion-card>
+    </div>
+
+    <!-- 2. How It Works Card -->
+    <div class="section-block">
+      <h3 class="section-heading">How It Works</h3>
+
+      <ion-card class="config-card">
+        <div class="how-it-works-inner">
+          <ol class="steps-list">
+            <li class="step-item">
+              <div class="step-number-badge">1</div>
+              <div class="step-content">
+                <h4 class="step-title">Link Your Lightning Address</h4>
+                <p class="step-description">
+                  Enter a Lightning Address from a compatible wallet such as
+                  Blink, Alby, or Phoenix.
+                </p>
+              </div>
+            </li>
+
+            <li class="step-item">
+              <div class="step-number-badge">2</div>
+              <div class="step-content">
+                <h4 class="step-title">Direct Invoice Generation</h4>
+                <p class="step-description">
+                  At checkout, an invoice is requested directly from your
+                  wallet—funds never touch our servers.
+                </p>
+              </div>
+            </li>
+
+            <li class="step-item">
+              <div class="step-number-badge">3</div>
+              <div class="step-content">
+                <h4 class="step-title">Instant Confirmation</h4>
+                <p class="step-description">
+                  Once settled on the Lightning Network, the order is marked
+                  paid and a receipt is emailed.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </ion-card>
+    </div>
+
+    <!-- 3. Wallet Details Input Card -->
+    <div class="section-block" [class.disabled-section]="!isEnabled()">
+      <h3 class="section-heading">Wallet Details</h3>
+
+      <ion-card class="config-card">
+        <div class="wallet-card-inner">
+          <label class="field-label" for="lightning-address-input">
+            Lightning Address
+          </label>
+
+          <div class="outlined-input-box" [class.has-error]="addressError()">
+            <ion-input
+              id="lightning-address-input"
+              type="email"
+              inputmode="email"
+              placeholder="e.g., yourstore@blink.sv"
+              [value]="lightningAddress()"
+              [disabled]="!isEnabled() || isSubmitting() || isBackendEnabled()"
+              (ionInput)="onAddressInput($event)"
+              (ionBlur)="addressTouched.set(true)"
+              clearInput="true"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+            ></ion-input>
+          </div>
+
+          @if (addressError(); as error) {
+            <p class="error-note">
+              <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+              <span>{{ error }}</span>
+            </p>
+          }
+
+          <p class="helper-note">
+            Supports LUD-16 Lightning Addresses with payment verification.
+          </p>
+        </div>
+      </ion-card>
+    </div>
+
+    @if (isEnabled()) {
+      <!-- 4. Save & Verify Action -->
+      <div class="submit-wrapper">
+        <ion-button
+          expand="block"
+          class="submit-btn"
+          [disabled]="!isFormValid() || isSubmitting() || isBackendEnabled()"
+          (click)="onSaveAndVerify()"
+        >
+          {{ isSubmitting() ? 'Verifying...' : 'Save & Verify' }}
+        </ion-button>
+      </div>
+    }
+  </div>
+</ion-content>

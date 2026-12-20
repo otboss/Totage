@@ -31,7 +31,6 @@ export class AddEditAccountPage implements OnInit {
   constructor(
     private addEditAccountService: AddEditAccountService,
     public validator: AddEditAccountValidator,
-    private router: Router,
     private route: ActivatedRoute,
     private navCtrl: NavController,
     private routerOutlet: IonRouterOutlet,
@@ -40,8 +39,7 @@ export class AddEditAccountPage implements OnInit {
 
   async ngOnInit() {
     this.validator.reset()
-    const navigation = this.router.currentNavigation();
-    this.account = <Account>navigation?.extras?.state?.account ?? null
+    this.account = <Account>history.state?.account ?? null
 
     const organizationId = this.route.snapshot.paramMap.get('organizationId')
     const accountId = this.route.snapshot.paramMap.get('accountId')

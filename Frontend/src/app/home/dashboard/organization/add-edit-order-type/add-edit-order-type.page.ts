@@ -36,13 +36,12 @@ export class AddEditOrderTypePage implements OnInit {
   ) { }
 
   ngOnInit() {
-    const navigation = this.router.currentNavigation();
     const organizationId = this.route.snapshot.paramMap.get('organizationId')
     if(organizationId === null){
       this.router.navigateByUrl(AppRoutes.Dashboard())
       return
     }
-    this.selectedOrderType = <OrderType>navigation?.extras?.state?.orderType ?? null
+    this.selectedOrderType = <OrderType>history.state?.orderType ?? null
     if(this.selectedOrderType === null || OrderType[this.selectedOrderType] === undefined){
       this.router.navigateByUrl(AppRoutes.Dashboard())
       return

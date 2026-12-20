@@ -1,7 +1,7 @@
 <ion-header [translucent]="true" class="ion-no-border">
   <ion-toolbar>
     @if(!isSearchActive){
-      <ion-title>Dashboard</ion-title>
+      <ion-title>Your Organizations</ion-title>
       <ion-buttons slot="end" class="toolbar-actions">
         <!-- <ion-button> End </ion-button> -->
         <div class="invites-container">
@@ -24,16 +24,6 @@
   <ion-refresher slot="fixed" (ionRefresh)="handleRefresherRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
-
-  <div class="dashboard-desc">
-    <div class="dashboard-section-header">
-      <h2 class="section-title">Your Organizations</h2>
-    </div>
-    <div>
-      
-      <!-- <ion-searchbar></ion-searchbar> -->
-    </div>
-  </div>
 
   <div class="organizations-container">
     <ion-grid>
@@ -93,7 +83,7 @@
 
                   <div class="org-info">
                     <h3 class="org-name">{{ organization.organizationName }}</h3>
-                    <p class="org-address">{{ organization.address }}</p>
+                    <p class="org-address">{{ organization.address.rawAddress }}</p>
                   </div>
 
                   <ion-icon
@@ -104,7 +94,7 @@
                 </div>
 
                 <div class="status-badges-row">
-                  @if (organization.instagramHandle !== null) {
+                  @if ((organization.instagramHandle?.length ?? 0) > 0) {
                     <span class="status-pill verified">
                       <ion-icon name="logo-instagram" aria-hidden="true"></ion-icon>
                       <span>&#64;{{ organization.instagramHandle }}</span>
@@ -117,45 +107,6 @@
                   }
                 </div>
               </div>
-            </ion-card>
-
-
-
-            <ion-card class="ion-activatable ripple-parent organization-card-md" (click)="goToOrganization($event, organization)">
-              <div class="organization-logo">
-                <!-- TODO: Implement logos-->
-                <ion-icon name="business-outline"></ion-icon>
-              </div>
-              <div class="organization-desc">
-                <div>
-                  <!-- TODO: Apply ellipses for long organization names-->
-                  <div class="organization-desc--name-container">
-                    <div class="organization-desc--name">
-                      <ion-text class="organization-desc--title">{{ organization.organizationName }}</ion-text>
-                    </div>
-                    <!-- @if(organization.isApproved == false){
-                      <ion-icon class="organization-desc--pending-icon" name="hourglass-outline" color="warning"></ion-icon>
-                    } -->
-                  </div>
-                </div>
-                <!-- <div>
-                  <ion-text class="organization-desc--member-cnt">Members: {{ organization.memberCount }} </ion-text>
-                </div> -->
-                <div class="organization-desc--rating">
-                  @for (num of [1, 2, 3, 4, 5]; track num) {
-                    @if(isHalfRating(organization.rating, num)){
-                      <ion-icon name="star-half" color="warning"></ion-icon>
-                    }
-                    @else if(organization.rating >= num){
-                      <ion-icon name="star" color="warning"></ion-icon>
-                    } 
-                    @else{
-                      <ion-icon name="star-outline" color="warning"></ion-icon>
-                    }
-                  }
-                </div>
-              </div>
-              <ion-ripple-effect></ion-ripple-effect>
             </ion-card>
           }
         }

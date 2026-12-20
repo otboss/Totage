@@ -1,1 +1,93 @@
+<ion-content class="bitcoin-config-content">
+  <div class="page-wrapper">
+    <!-- 1. Enable / Disable Toggle Card -->
+    <div class="section-block">
+      <ion-card class="config-card">
+        <div class="toggle-card-inner">
+          <div class="bitcoin-icon-circle" aria-hidden="true">
+            <ion-icon name="logo-bitcoin"></ion-icon>
+          </div>
 
+          <div class="toggle-copy">
+            <h2 class="toggle-title">Enable Bitcoin Payments</h2>
+            <p class="toggle-subtitle">Accept on-chain BTC payments</p>
+          </div>
+
+          <ion-toggle
+            [checked]="isEnabled()"
+            [disabled]="isSaving()"
+            (ionChange)="onToggleChange($event)"
+            aria-label="Enable Bitcoin Payments"
+          ></ion-toggle>
+        </div>
+      </ion-card>
+    </div>
+
+    <!-- 2. How It Works Card -->
+    <div class="section-block">
+      <h3 class="section-heading">How It Works</h3>
+
+      <ion-card class="config-card">
+        <div class="how-it-works-inner">
+          <ol class="steps-list">
+            <li class="step-item">
+              <div class="step-number-badge">1</div>
+              <div class="step-content">
+                <h4 class="step-title">Unique Address Generated</h4>
+                <p class="step-description">
+                  When a customer starts a Bitcoin payment, a fresh address and
+                  key pair are created.
+                </p>
+              </div>
+            </li>
+
+            <li class="step-item">
+              <div class="step-number-badge">2</div>
+              <div class="step-content">
+                <h4 class="step-title">Key Pair Sent (Email 1 of 2)</h4>
+                <p class="step-description">
+                  The private key is emailed immediately to the
+                  organization owner and not stored by us.
+                </p>
+              </div>
+            </li>
+
+            <li class="step-item">
+              <div class="step-number-badge">3</div>
+              <div class="step-content">
+                <h4 class="step-title">Payment Confirmed (Email 2 of 2)</h4>
+                <p class="step-description">
+                  Once the exact payment amount is confirmed on-chain, a second
+                  confirmation email is sent out.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </ion-card>
+    </div>
+
+    <!-- 3. Accessing Your Funds Callout -->
+    <div class="section-block">
+      <h3 class="section-heading">Accessing Your Funds</h3>
+
+      <div class="funds-callout-box">
+        <div class="callout-header">
+          <ion-icon
+            name="key-outline"
+            class="callout-key-icon"
+            aria-hidden="true"
+          ></ion-icon>
+          <span class="callout-title">Importing Your Private Key</span>
+        </div>
+
+        <p class="callout-description">
+          Import the private key from Email 1 into any compatible Bitcoin wallet
+    (such as Electrum or BlueWallet) to transfer or manage your funds. Keep
+    that email safe—because we do not store private keys, it cannot be
+    recovered if deleted.
+        </p>
+      </div>
+    </div>
+  </div>
+</ion-content>

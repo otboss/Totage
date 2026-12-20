@@ -488,7 +488,7 @@ WHERE organization_id = $1;
 -- -- name: GetOrganizationMaxOrderQueueLength :one
 -- SELECT max_order_queue_size FROM organization.organizations WHERE id = $1;
 
--- name: UpsertPayPalCredential :one
+-- name: CreatePayPalCredential :one
 INSERT INTO organization.paypal_credentials (
     organization_id,
     email,
@@ -498,13 +498,14 @@ INSERT INTO organization.paypal_credentials (
 ) VALUES (
     $1, $2, $3, $4, $5
 )
-ON CONFLICT (organization_id) 
-DO UPDATE SET
-    email = EXCLUDED.email,
-    subscription_id = EXCLUDED.subscription_id,
-    rest_sdk_client_id_encrypted = EXCLUDED.rest_sdk_client_id_encrypted,
-    rest_sdk_secret_encrypted = EXCLUDED.rest_sdk_secret_encrypted
-RETURNING id, organization_id, email, subscription_id, rest_sdk_client_id_encrypted, rest_sdk_secret_encrypted;
+RETURNING id;
+-- ON CONFLICT (organization_id) 
+-- DO UPDATE SET
+--     email = EXCLUDED.email,
+--     subscription_id = EXCLUDED.subscription_id,
+--     rest_sdk_client_id_encrypted = EXCLUDED.rest_sdk_client_id_encrypted,
+--     rest_sdk_secret_encrypted = EXCLUDED.rest_sdk_secret_encrypted
+-- RETURNING id, organization_id, email, subscription_id, rest_sdk_client_id_encrypted, rest_sdk_secret_encrypted;
 
 -- name: GetPayPalCredentialByOrganizationID :one
 SELECT 

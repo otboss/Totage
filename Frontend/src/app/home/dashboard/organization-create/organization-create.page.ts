@@ -109,7 +109,7 @@ export class OrganizationCreatePage implements OnInit {
   ngOnInit() {
     this.organizationCreateService.addInstagram(
       create(AddInstagramHandleCommandSchema, {
-        instagramHandle: null
+        instagramHandle: null,
       })
     ).then(res => {
       this.instagramVerificationCode = res.verificationCode
@@ -224,6 +224,7 @@ export class OrganizationCreatePage implements OnInit {
         this.showVerificationFailedPopup()
       }
       this.createdOrganizationId = verificationResult.organizationId
+      this.goToNextSlide(true)
     }
     catch(err) {
       this.showConnectionError()

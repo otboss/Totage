@@ -8,6 +8,7 @@ import (
 	"waterordersystem/GOBACKEND/utils"
 
 	"connectrpc.com/connect"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -56,24 +57,41 @@ func (s *Handlers) TogglePaypalSupportHandler(
 		)
 	}
 
-	_, err = db_organization.Query.UpsertPayPalCredential(ctx, db_organization.UpsertPayPalCredentialParams{
-		OrganizationID: req.Msg.OrganizationId,
-		Email:          "",
-		RestSdkClientIDEncrypted: pgtype.Text{
-			String: paypalRestSdkClientIdEncrypted,
-			Valid:  true,
-		},
-		RestSdkSecretEncrypted: pgtype.Text{
-			String: paypalRestSdkSecretEncrypted,
-			Valid:  true,
-		},
-	})
-	if err != nil {
+	_, err = db_organization.Query.GetPayPalCredentialByOrganizationID(ctx, req.Msg.OrganizationId)
+
+	if err == pgx.ErrNoRows {
+		_, err = db_organization.Query.CreatePayPalCredential(ctx, db_organization.CreatePayPalCredentialParams{
+			OrganizationID: req.Msg.OrganizationId,
+			Email:          "",
+			RestSdkClientIDEncrypted: pgtype.Text{
+				String: paypalRestSdkClientIdEncrypted,
+				Valid:  true,
+			},
+			RestSdkSecretEncrypted: pgtype.Text{
+				String: paypalRestSdkSecretEncrypted,
+				Valid:  true,
+			},
+		})
+		if err != nil {
+			return nil, connect.NewError(
+				connect.CodeInternal,
+				errors.New("internal server error"),
+			)
+		}
+		return connect.NewResponse(&endpoints.TogglePaypalSupportResponse{}), nil
+	} else if err != nil {
 		return nil, connect.NewError(
 			connect.CodeInternal,
 			errors.New("internal server error"),
 		)
 	}
 
+	err = db_organization.Query.DeletePayPalCredentialByOrganizationID(ctx, req.Msg.OrganizationId)
+	if err != nil {
+		return nil, connect.NewError(
+			connect.CodeInternal,
+			errors.New("internal server error"),
+		)
+	}
 	return connect.NewResponse(&endpoints.TogglePaypalSupportResponse{}), nil
 }

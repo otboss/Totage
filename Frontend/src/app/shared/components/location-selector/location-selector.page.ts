@@ -33,9 +33,8 @@ export class LocationSelectorPage implements OnInit {
 
   ngOnInit() {
     this.initMap();
-    const navigation = this.router.currentNavigation();
     this.viewOnly = false;
-    this.viewOnly = <boolean>navigation?.extras?.state?.viewOnly ?? false
+    this.viewOnly = <boolean>history.state?.viewOnly ?? false
     if (this.viewOnly) {
       this.map.dragging.disable()
       this.map.touchZoom.disable()

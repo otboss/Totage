@@ -28,7 +28,7 @@ export class AddEditOrderPaymentMethodPage implements OnInit {
 
   ngOnInit() {
       const navigation = this.router.currentNavigation();
-      this.selectedPaymentMethod = <PaymentMethod>navigation?.extras?.state?.selectedPaymentMethod ?? null
+      this.selectedPaymentMethod = <PaymentMethod>history.state?.selectedPaymentMethod ?? null
   }
 
 }
