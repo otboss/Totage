@@ -3,8 +3,7 @@ package application
 import (
 	"context"
 	"errors"
-	endpoints "waterordersystem/GOBACKEND/modules/order/api"
-	db_order "waterordersystem/GOBACKEND/modules/order/infrastructure"
+	endpoints "waterordersystem/GOBACKEND/modules/organization/api"
 	db_organization "waterordersystem/GOBACKEND/modules/organization/infrastructure"
 	"waterordersystem/GOBACKEND/utils"
 
@@ -41,7 +40,7 @@ func (s *Handlers) DeleteDiscountCodeHandler(
 		return nil, errors.New("insufficient account permission")
 	}
 
-	err = db_order.Query.DeleteDiscountCode(ctx, req.Msg.DiscountCodeId)
+	err = db_organization.Query.DeleteDiscountCode(ctx, req.Msg.DiscountCodeId)
 	if err != nil {
 		return nil, connect.NewError(
 			connect.CodeInternal,

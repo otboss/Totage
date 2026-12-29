@@ -1,0 +1,136 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/organizations"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Go Live</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-container">
+    <!-- Hero Status Header -->
+    <div class="hero-section">
+      <div class="status-ring" [class]="pageState()">
+        <div class="status-circle">
+          <ion-icon name="radio-outline"></ion-icon>
+        </div>
+      </div>
+
+      <h1>{{ heroContent().title }}</h1>
+      <p>{{ heroContent().subtitle }}</p>
+    </div>
+
+    <!-- Accepting Orders Toggle Card -->
+    <div class="toggle-card-wrapper">
+      <div class="toggle-card" [class.locked]="!allRequirementsMet()">
+        <div class="toggle-info">
+          <span class="toggle-title">Accepting Orders</span>
+
+          @switch (pageState()) {
+            @case ('live') {
+              <div class="status-line live">
+                <span class="status-dot"></span>
+                <span>Live &bull; Receiving customer orders</span>
+              </div>
+            }
+            @case ('paused') {
+              <div class="status-line paused">
+                <span class="status-dot"></span>
+                <span>Paused &bull; Not receiving new orders</span>
+              </div>
+            }
+            @default {
+              <span class="status-line incomplete">
+                Complete all 3 requirements to enable
+              </span>
+            }
+          }
+        </div>
+
+        <ion-toggle
+          aria-label="Accepting Orders"
+          [checked]="allRequirementsMet() && isAcceptingOrders()"
+          [disabled]="!allRequirementsMet() || isUpdatingToggle()"
+          (ionChange)="onToggleOrders($event)"
+        ></ion-toggle>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      Loading...
+    }
+    @else {
+      <div class="checklist-section">
+        <h2 class="section-heading">
+          Setup Checklist ({{ completedCount() }} of 3 Completed)
+        </h2>
+
+        <div class="checklist-cards">
+          <!-- 1. Add a Vehicle -->
+          <button
+            type="button"
+            class="checklist-card ion-activatable"
+            (click)="navigateTo('/organizations/vehicles')"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            <div class="item-badge" [class.completed]="hasVehicle()">
+              <ion-icon
+                [name]="hasVehicle() ? 'checkmark-circle-outline' : 'car-outline'"
+              ></ion-icon>
+            </div>
+            <div class="item-details">
+              <span class="item-title">Add a Vehicle</span>
+              <span class="item-subtitle" [class.completed]="hasVehicle()">
+                {{ vehicleSubtitle() }}
+              </span>
+            </div>
+            <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+          </button>
+
+          <!-- 2. Set Up PayPal Payment -->
+          <button
+            type="button"
+            class="checklist-card ion-activatable"
+            (click)="navigateTo('/organizations/payments/paypal')"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            <div class="item-badge" [class.completed]="hasPaypalSetup()">
+              <ion-icon
+                [name]="hasPaypalSetup() ? 'checkmark-circle-outline' : 'card-outline'"
+              ></ion-icon>
+            </div>
+            <div class="item-details">
+              <span class="item-title">Set Up PayPal Payment</span>
+              <span class="item-subtitle" [class.completed]="hasPaypalSetup()">
+                {{ paypalSubtitle() }}
+              </span>
+            </div>
+            <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+          </button>
+
+          <!-- 3. Configure an Order Category -->
+          <button
+            type="button"
+            class="checklist-card ion-activatable"
+            (click)="navigateTo('/organizations/categories')"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            <div class="item-badge" [class.completed]="hasOrderType()">
+              <ion-icon
+                [name]="hasOrderType() ? 'checkmark-circle-outline' : 'grid-outline'"
+              ></ion-icon>
+            </div>
+            <div class="item-details">
+              <span class="item-title">Enable an Order Category</span>
+              <span class="item-subtitle" [class.completed]="hasOrderType()">
+                {{ categorySubtitle() }}
+              </span>
+            </div>
+            <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</ion-content>

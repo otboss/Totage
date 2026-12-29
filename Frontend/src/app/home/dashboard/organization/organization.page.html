@@ -6,7 +6,7 @@
     </ion-buttons>
     <ion-title></ion-title>
     <ion-buttons slot="end" class="toolbar-actions">
-      <ion-icon name="settings-outline" (click)="goToSettings()"></ion-icon>
+      <ion-icon name="radio-outline" (click)="navigateToGoLivePage()"></ion-icon>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -23,7 +23,7 @@
       <div class="organization-desc">
         <!-- Circular Logo Avatar with Verified Badge -->
         <div class="organization-logo-container">
-          <div class="organization-avatar">
+          <div class="organization-avatar" (click)="navigateToAddEditInstagramPage()">
             <!-- @if (organization()?.avatar.imageData) {
               <img
                 [src]="organization()?.avatar.imageData"
@@ -38,9 +38,9 @@
             <!-- } -->
           </div>
 
-          <div class="verified-badge" aria-label="Verified Organization">
+          <!-- <div class="verified-badge" aria-label="Verified Organization">
             <ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>
-          </div>
+          </div> -->
         </div>
 
         <!-- Organization Name -->
@@ -116,7 +116,7 @@
 
     <ion-segment-button
       value="Categories"
-      (click)="isSearchOn = false"
+      (click)="isSearchOn = false; refreshOrderTypes()"
     >
       <ion-icon name="library-outline"></ion-icon>
       <ion-label>Categories</ion-label>
@@ -340,26 +340,57 @@
           Nothing to show here
         }
         @else {
-          <div class="vehicle-cards-container">
-          @for(vehicle of vehicles.vehicles; track $index){
-            <ion-card class="ion-activatable ripple-parent account-card"(click)="goToEditVehiclePage(vehicle)">
-              <div class="organization-logo">
-                <div class="account-image-border">
-                  <ion-icon name="car-outline"></ion-icon>
-                </div>
-              </div>
-              <div class="account-card-desc">
-                <div>
-                  <ion-text class="account-card--name">{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}</ion-text>
-                </div>
-                <div>
-                  <ion-text >{{ vehicle.licensePlateNumber }}</ion-text>
-                </div>
-              </div>
+      <div class="vehicle-cards-container" role="list">
+        @for (vehicle of vehicles.vehicles; track vehicle.vehicleId || $index) {
+          <div class="vehicle-card-wrapper" role="listitem">
+            <button
+              type="button"
+              class="vehicle-card ion-activatable"
+              (click)="goToEditVehiclePage(vehicle)"
+            >
               <ion-ripple-effect></ion-ripple-effect>
-            </ion-card>
-          }
+
+              <div class="vehicle-icon-badge">
+                <ion-icon name="car-outline" aria-hidden="true"></ion-icon>
+              </div>
+
+              <div class="vehicle-card-desc">
+                <div class="vehicle-title-row">
+                  <span class="vehicle-name">
+                    {{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}
+                  </span>
+                  @if (vehicle.licensePlateNumber) {
+                    <span class="plate-badge">
+                      {{ vehicle.licensePlateNumber }}
+                    </span>
+                  }
+                </div>
+
+                <div class="vehicle-meta-row">
+                  @if (vehicle.fuelType) {
+                    <span class="meta-pill">{{ getFuelType(vehicle.fuelType) | titlecase}}</span>
+                  }
+                  @if (vehicle.seatingCapacity) {
+                    <span class="meta-pill">{{ vehicle.seatingCapacity }} Seats</span>
+                  }
+                  <span
+                    class="meta-pill"
+                    [class.assigned]="!!vehicle.driverAccountId"
+                  >
+                    {{ vehicle.driverAccountId ? 'Driver Assigned' : 'Unassigned' }}
+                  </span>
+                </div>
+              </div>
+
+              <ion-icon
+                class="chevron-icon"
+                name="chevron-forward-outline"
+                aria-hidden="true"
+              ></ion-icon>
+            </button>
           </div>
+        }
+      </div>
         }
       }
 
@@ -400,203 +431,308 @@
         </div>
       }
 
-       <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.FREIGHT)">
-        <div class="organization-logo">
-          <div class="account-image-border">
-            <ion-icon name="albums-outline"></ion-icon>
-          </div>
-        </div>
-        <div class="account-card-desc">
-          <div>
-            <ion-text class="account-card--name">Freight</ion-text>
-          </div>
-          <div>
-            <ion-text >Not Configured</ion-text>
-          </div>
-        </div>
-        <ion-ripple-effect></ion-ripple-effect>
-      </ion-card>
-<!--
-      <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.CESSPOOL)">
-        <div class="organization-logo">
-          <div class="coconut-image-border">
-            <img [src]="cesspoolImage"/>
-          </div>
-        </div>
-        <div class="account-card-desc">
-          <div>
-            <ion-text class="account-card--name">CESSPOOL</ion-text>
-          </div>
-          <div>
-            <ion-text >Not Configured</ion-text>
-          </div>
-        </div>
-        <ion-ripple-effect></ion-ripple-effect>
-      </ion-card> -->
 
-      <!-- <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.VEHICLE_RENTAL)">
-        <div class="organization-logo">
-          <div class="account-image-border">
-            <ion-icon name="car-outline"></ion-icon>
-          </div>
-        </div>
-        <div class="account-card-desc">
-          <div>
-            <ion-text class="account-card--name">Vehicle Rental</ion-text>
-          </div>
-          <div>
-            <ion-text >Not Configured</ion-text>
-          </div>
-        </div>
-        <ion-ripple-effect></ion-ripple-effect>
-      </ion-card> -->
-
-      <!-- <h6>Bulk Goods</h6> -->
-      <div class="configuration-items">
-        <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.WATER_PURIFIED)">
-          <div class="organization-logo">
-            <div class="account-image-border">
-              <ion-icon name="water-outline"></ion-icon>
-            </div>
-          </div>
-          <div class="account-card-desc">
-            <div>
-              <ion-text class="account-card--name">Water (Potable)</ion-text>
-            </div>
-            <div>
-              <ion-text >Not Configured</ion-text>
-            </div>
-          </div>
+    @for (category of orderTypeCards(); track category.type) {
+      <div class="category-card-wrapper" role="listitem">
+        <button
+          type="button"
+          class="category-card ion-activatable"
+          (click)="navigateToAddEdit(category.type)"
+        >
           <ion-ripple-effect></ion-ripple-effect>
-        </ion-card>
 
-        <ion-card class="ion-activatable ripple-parent account-card"  (click)="navigateToAddEdit(OrderType.WATER_UNPURIFIED)">
-          <div class="organization-logo">
-            <div class="account-image-border">
-              <ion-icon name="water-outline"></ion-icon>
-            </div>
-          </div>
-          <div class="account-card-desc">
-            <div>
-              <ion-text class="account-card--name">Water (Non-potable)</ion-text>
-            </div>
-            <div>
-              <ion-text >Not Configured</ion-text>
-            </div>
-          </div>
-          <ion-ripple-effect></ion-ripple-effect>
-        </ion-card>
+          <div class="icon-badge" [class]="'theme-' + category.theme">
+            @if (category.ionIcon) {
+              <ion-icon [icon]="category.ionIcon" aria-hidden="true"></ion-icon>
+            } @else {
+              @switch (category.type) {
+                @case (OrderType.BLOCK) {
+                  <!-- Concrete cinder block (3 cores) -->
+                  <svg class="custom-ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                    <rect
+                      x="64"
+                      y="136"
+                      width="384"
+                      height="240"
+                      rx="28"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                    <rect
+                      x="116"
+                      y="188"
+                      width="64"
+                      height="136"
+                      rx="10"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="32"
+                    />
+                    <rect
+                      x="224"
+                      y="188"
+                      width="64"
+                      height="136"
+                      rx="10"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="32"
+                    />
+                    <rect
+                      x="332"
+                      y="188"
+                      width="64"
+                      height="136"
+                      rx="10"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="32"
+                    />
+                  </svg>
+                }
 
-        <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.EGG)">
-          <div class="organization-logo">
-            <div class="account-image-border">
-              <ion-icon name="egg-outline"></ion-icon>
-            </div>
-          </div>
-          <div class="account-card-desc">
-            <div>
-              <ion-text class="account-card--name">Eggs</ion-text>
-            </div>
-            <div>
-              <ion-text >Not Configured</ion-text>
-            </div>
-          </div>
-          <ion-ripple-effect></ion-ripple-effect>
-        </ion-card>
+                @case (OrderType.COCONUT) {
+                  <!-- Coconut with straw -->
+                  <svg class="custom-ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                    <path
+                      d="M112 240c0-35.3 64.5-64 144-64s144 28.7 144 64v48c0 88.4-64.5 160-144 160s-144-71.6-144-160v-48z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                    <ellipse
+                      cx="256"
+                      cy="240"
+                      rx="144"
+                      ry="64"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="32"
+                    />
+                    <path
+                      d="M276 236l52-148 56-16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                  </svg>
+                }
 
-        <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.ICE)">
-          <div class="organization-logo">
-            <div class="account-image-border">
-              <ion-icon name="cube-outline"></ion-icon>
-            </div>
-          </div>
-          <div class="account-card-desc">
-            <div>
-              <ion-text class="account-card--name">Ice</ion-text>
-            </div>
-            <div>
-              <ion-text >Not Configured</ion-text>
-            </div>
-          </div>
-          <ion-ripple-effect></ion-ripple-effect>
-        </ion-card>
+                @case (OrderType.EGG) {
+                  <!-- Egg outline -->
+                  <svg class="custom-ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                    <path
+                      d="M256 64C168 64 112 200 112 312c0 84 64 136 144 136s144-52 144-136C400 200 344 64 256 64z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                  </svg>
+                }
 
-        <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.COCONUT)">
-          <div class="organization-logo">
-            <div class="coconut-image-border">
-              <!-- <ion-icon name="car-outline"></ion-icon> -->
-              <img [src]="coconutImage"/>
-            </div>
-          </div>
-          <div class="account-card-desc">
-            <div>
-              <ion-text class="account-card--name">Coconuts</ion-text>
-            </div>
-            <div>
-              <ion-text >Not Configured</ion-text>
-            </div>
-          </div>
-          <ion-ripple-effect></ion-ripple-effect>
-        </ion-card>
+                @case (OrderType.COOKING_GAS) {
+                  <!-- LPG gas cylinder -->
+                  <svg class="custom-ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                    <path
+                      d="M192 128V84a20 20 0 0 1 20-20h88a20 20 0 0 1 20 20v44"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                    <line
+                      x1="256"
+                      y1="64"
+                      x2="256"
+                      y2="128"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-width="32"
+                    />
+                    <rect
+                      x="144"
+                      y="128"
+                      width="224"
+                      height="288"
+                      rx="72"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                    <line
+                      x1="144"
+                      y1="236"
+                      x2="368"
+                      y2="236"
+                      stroke="currentColor"
+                      stroke-width="32"
+                    />
+                    <path
+                      d="M176 416v32h160v-32"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                  </svg>
+                }
 
-        <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.BLOCK)">
-          <div class="organization-logo">
-            <div class="coconut-image-border">
-              <!-- <ion-icon name="car-outline"></ion-icon> -->
-              <img [src]="cinderBlockImage"/>
-            </div>
-          </div>
-          <div class="account-card-desc">
-            <div>
-              <ion-text class="account-card--name">Cinder Blocks</ion-text>
-            </div>
-            <div>
-              <ion-text >Not Configured</ion-text>
-            </div>
-          </div>
-          <ion-ripple-effect></ion-ripple-effect>
-        </ion-card>
+                @case (OrderType.HONEY) {
+                  <!-- Honeycomb hexagon cluster -->
+                  <svg class="custom-ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                    <polygon
+                      points="256 64 336 110 336 202 256 248 176 202 176 110 256 64"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                    <polygon
+                      points="176 202 256 248 256 340 176 386 96 340 96 248 176 202"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                    <polygon
+                      points="336 202 416 248 416 340 336 386 256 340 256 248 336 202"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                  </svg>
+                }
 
-        <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.CHARCOAL)">
-          <div class="organization-logo">
-            <div class="coconut-image-border">
-              <!-- <ion-icon name="car-outline"></ion-icon> -->
-              <img [src]="charcoalImage"/>
-            </div>
+                @case (OrderType.CESSPOOL) {
+                  <!-- Tanker / septic pump truck -->
+                  <svg class="custom-ionicon" viewBox="0 0 512 512" aria-hidden="true">
+                    <rect
+                      x="48"
+                      y="160"
+                      width="256"
+                      height="144"
+                      rx="64"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                    <path
+                      d="M304 208h88l56 64v64H304"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="32"
+                    />
+                    <line
+                      x1="64"
+                      y1="336"
+                      x2="112"
+                      y2="336"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-width="32"
+                    />
+                    <line
+                      x1="192"
+                      y1="336"
+                      x2="336"
+                      y2="336"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-width="32"
+                    />
+                    <circle
+                      cx="152"
+                      cy="352"
+                      r="40"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="32"
+                    />
+                    <circle
+                      cx="376"
+                      cy="352"
+                      r="40"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="32"
+                    />
+                  </svg>
+                }
+              }
+            }
           </div>
-          <div class="account-card-desc">
-            <div>
-              <ion-text class="account-card--name">Charcoal</ion-text>
-            </div>
-            <div>
-              <ion-text >Not Configured</ion-text>
-            </div>
-          </div>
-          <ion-ripple-effect></ion-ripple-effect>
-        </ion-card>
 
-        <ion-card class="ion-activatable ripple-parent account-card" (click)="navigateToAddEdit(OrderType.HONEY)">
-          <div class="organization-logo">
-            <div class="coconut-image-border">
-              <!-- <ion-icon name="car-outline"></ion-icon> -->
-              <img [src]="honeyImage"/>
+          <div class="category-info">
+            <span class="category-title">{{ category.name }}</span>
+            <div class="status-row">
+              <span
+                class="status-pill"
+                [class.configured]="category.isConfigured"
+              >
+                {{ category.isConfigured ? 'Configured' : 'Not Configured' }}
+              </span>
             </div>
           </div>
-          <div class="account-card-desc">
-            <div>
-              <ion-text class="account-card--name">Honey</ion-text>
-            </div>
-            <div>
-              <ion-text >Not Configured</ion-text>
-            </div>
-          </div>
-          <ion-ripple-effect></ion-ripple-effect>
-        </ion-card>
+
+          <ion-icon
+            class="chevron-icon"
+            name="chevron-forward-outline"
+            aria-hidden="true"
+          ></ion-icon>
+        </button>
       </div>
+    } @empty {
+      <div class="empty-state">
+        <p class="empty-text">No categories match</p>
+      </div>
+    }
 
     }
 
     @if(activeTabName == "Payment"){
+      <div class="discount-section">
+        <div class="discount-section-header">
+          <h6>Discount Codes</h6>
+        </div>
+
+        <ion-card
+          class="payment-card discount-card"
+          button="true"
+          detail="false"
+          (click)="navigateToAddEditDiscountCodePage()"
+        >
+          <div class="payment-card-inner">
+            <div class="payment-icon-circle discount-codes">
+              <ion-icon name="pricetag-outline"></ion-icon>
+            </div>
+
+            <div class="payment-details">
+              <h4 class="payment-title">Manage Discount Codes</h4>
+              <p class="payment-subtitle">Create &amp; edit promo codes for orders</p>
+            </div>
+
+            <div class="payment-status-end">
+              <ion-icon name="chevron-forward-outline" class="discount-chevron"></ion-icon>
+            </div>
+          </div>
+        </ion-card>
+      </div>
+
       @if(isSearchOn == false){
         <div class="tab-heading">
           <div class="tab-heading-text">

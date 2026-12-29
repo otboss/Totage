@@ -1,9 +1,3 @@
-<!-- <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>add-edit-account</ion-title>
-  </ion-toolbar>
-</ion-header> -->
-
 <ion-header [translucent]="true" class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
@@ -13,87 +7,122 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
- <form #form (submit)="onSubmit()">
-  <ion-grid>
+<ion-content [fullscreen]="true" class="account-form-content">
+  <form #form (ngSubmit)="onSubmit()" class="page-wrapper">
+    <!-- 1. Account Details Card -->
+    <div class="section-block">
+      <h3 class="section-heading">Account Details</h3>
 
-      <ion-row>
-        <ion-input 
-          #emailField 
-          fill="outline" 
-          label="Email Address" 
-          labelPlacement="floating" 
-          [errorText]="formErrors().email"
-          (keyup)="updateForm('email',  emailField.value.toString())"
-          [class.ion-touched]="isSubmitAttempted && formErrors().email"
-          [class.ion-invalid]="isSubmitAttempted && formErrors().email"
-          (ionBlur)="formErrors().email && showFieldErrors($event.target)"
-          [value]="account?.email ?? ''"
+      <ion-card class="form-card">
+        <div class="card-inner">
+          <ion-input
+            #emailField
+            type="email"
+            inputmode="email"
+            fill="outline"
+            label="Email Address"
+            labelPlacement="floating"
+            placeholder="name@example.com"
+            [readonly]="!!account"
+            [errorText]="formErrors().email"
+            (ionInput)="updateForm('email', (emailField.value ?? '').toString())"
+            [class.ion-touched]="isSubmitAttempted && formErrors().email"
+            [class.ion-invalid]="isSubmitAttempted && formErrors().email"
+            (ionBlur)="formErrors().email && showFieldErrors($event.target)"
+            [value]="account?.email ?? ''"
           >
-        </ion-input>
-      </ion-row>
+          </ion-input>
 
-      <ion-row class="role-select-container">
-        <div>
-          <h4>Select Roles</h4>
+          @if (account) {
+            <p class="helper-note">
+              Email address cannot be changed for an existing member.
+            </p>
+          }
         </div>
+      </ion-card>
+    </div>
 
-        <div class="role-select-option">
-          <div>
-            <h5>Admin</h5>
-          </div>
-          <div>
+    <!-- 2. Select Roles Card -->
+    <div class="section-block">
+      <h3 class="section-heading">Select Roles</h3>
+
+      <ion-card class="form-card">
+        <div class="roles-list">
+          <!-- Admin Role -->
+          <div class="role-row">
+            <div class="role-icon-circle admin" aria-hidden="true">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+            </div>
+
+            <div class="role-copy">
+              <h4 class="role-title">Admin</h4>
+              <p class="role-subtitle">Full organization, team &amp; payment access</p>
+            </div>
+
             <ion-toggle
               (ionChange)="updateForm('isAdmin', $event.detail.checked)"
               [checked]="account?.isAdmin ?? false"
-              >
-            </ion-toggle>
+              aria-label="Admin role"
+            ></ion-toggle>
           </div>
-        </div>
 
-        <div class="role-select-option">
-          <div>
-            <h5>Driver</h5>
+          <div class="row-divider-wrapper">
+            <div class="row-divider"></div>
           </div>
-          <div>
+
+          <!-- Driver Role (Fixed binding from isAdmin -> isDriver) -->
+          <div class="role-row">
+            <div class="role-icon-circle driver" aria-hidden="true">
+              <ion-icon name="car-outline"></ion-icon>
+            </div>
+
+            <div class="role-copy">
+              <h4 class="role-title">Driver</h4>
+              <p class="role-subtitle">Deliveries &amp; assigned vehicle access</p>
+            </div>
+
             <ion-toggle
-                (ionChange)="updateForm('isAdmin', $event.detail.checked)"
-                [checked]="account?.isAdmin ?? false"
-              >
-            </ion-toggle>
+              (ionChange)="updateForm('isDriver', $event.detail.checked)"
+              [checked]="account?.isDriver ?? false"
+              aria-label="Driver role"
+            ></ion-toggle>
           </div>
-        </div>
 
-        <div class="role-select-option">
-          <div>
-            <h5>Support</h5>
+          <div class="row-divider-wrapper">
+            <div class="row-divider"></div>
           </div>
-          <div>
+
+          <!-- Support Role -->
+          <div class="role-row">
+            <div class="role-icon-circle support" aria-hidden="true">
+              <ion-icon name="headset-outline"></ion-icon>
+            </div>
+
+            <div class="role-copy">
+              <h4 class="role-title">Support</h4>
+              <p class="role-subtitle">Manage customer orders &amp; inquiries</p>
+            </div>
+
             <ion-toggle
               (ionChange)="updateForm('isCustomerSupport', $event.detail.checked)"
               [checked]="account?.isCustomerSupport ?? false"
-              >
-            </ion-toggle>
+              aria-label="Support role"
+            ></ion-toggle>
           </div>
         </div>
+      </ion-card>
+    </div>
 
-        <!-- <div class="role-select-option">
-          <div>
-            <h5>Worker</h5>
-          </div>
-          <div>
-            <ion-toggle></ion-toggle>
-          </div>
-        </div> -->
-
-      </ion-row>
-
-      <ion-row>
-        <ion-button fill="solid" expand="block" type="submit">{{ account ? 'Save' : 'Submit'  }}</ion-button>
-      </ion-row>
-
-  </ion-grid>
-
-
- </form>
+    <!-- 3. Full-Width Submit Button -->
+    <div class="submit-wrapper">
+      <ion-button
+        fill="solid"
+        expand="block"
+        type="submit"
+        class="submit-btn"
+      >
+        {{ account ? 'Save Changes' : 'Create Account' }}
+      </ion-button>
+    </div>
+  </form>
 </ion-content>

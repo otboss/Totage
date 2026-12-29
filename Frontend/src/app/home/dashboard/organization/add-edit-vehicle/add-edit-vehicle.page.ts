@@ -425,6 +425,12 @@ export class AddEditVehiclePage implements OnInit {
     return FreightTruckProperty[parseInt(val)] ?? null
   }
 
+  get selectedDriver(): Account | undefined {
+    const currentDriverId = this.validatorVehicle.formValues().driverAccountId || this.getDriverAccountId();
+    return this.drivers?.find(d => d.accountId === currentDriverId);
+  }
+
+
   getTruckPropertyFromPropertyName(val: string): number{
     return FreightTruckProperty[val as any] as any
   }

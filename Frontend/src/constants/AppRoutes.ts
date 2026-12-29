@@ -25,27 +25,39 @@ export namespace AppRoutes {
     // }
 
     export const OrganizationCreateAccount = (organizationId: string | null): string => {
-        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/accounts/create`
+        return `${Organization(organizationId)}/accounts/create`
     }
 
     export const OrganizationEditAccount = (organizationId: string | null, accountId: string | null): string => {
-        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/accounts/${accountId ? accountId : ':accountId'}`
+        return `${Organization(organizationId)}/accounts/${accountId ? accountId : ':accountId'}`
     }
 
     export const OrderType = (organizationId: string | null): string => {
-        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/order-type`
+        return `${Organization(organizationId)}/order-type`
     }
 
     export const OrganizationSettings = (organizationId: string | null): string => {
-        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/settings`
+        return `${Organization(organizationId)}/settings`
     }
 
     export const OrganizationsCreate = (): string => {
         return `${Dashboard()}/organizations/create`
     }
 
+    export const AddEditDiscountCode = (organizationId: string | null): string => {
+        return `${Organization(organizationId)}/discount-codes`
+    }
+
+    export const GoLive = (organizationId: string | null): string => {
+        return `${Organization(organizationId)}/go-live`
+    }
+
+    export const AddEditInstagram = (organizationId: string | null): string => {
+        return `${Organization(organizationId)}/instagram`
+    }
+
         export const OrganizationAddEditOrderType = (organizationId: string | null): string => {
-        return `${Dashboard()}/organization/${organizationId ?? ':organizationId'}/order-type`
+        return `${Organization(organizationId)}/order-type`
     }
 
     export const Orders = (): string => {

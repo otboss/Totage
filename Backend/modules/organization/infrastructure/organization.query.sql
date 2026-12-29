@@ -150,6 +150,7 @@ SELECT
     is_deleted,
     ST_X(address_geog::geometry)::float AS address_longitude,
     ST_Y(address_geog::geometry)::float AS address_latitude,
+    is_live,
     created_at,
     updated_at
 FROM organization.organizations WHERE id = $1
@@ -170,6 +171,7 @@ SELECT
     organization.organizations.currency,
     organization.organizations.duty_free_km,
     organization.organizations.rating,
+    organization.organizations.is_live,
     organization.organizations.is_deleted,
     ST_X(organization.organizations.address_geog::geometry)::float AS address_longitude,
     ST_Y(organization.organizations.address_geog::geometry)::float AS address_latitude
@@ -181,6 +183,12 @@ AND organization.organizations.id >= sqlc.arg(offset_id)::bigint
 AND organization.organizations.organization_name ILIKE '%' || sqlc.arg(filter_text)::text || '%'
 AND organization.accounts.user_id = sqlc.arg(user_id)::bigint
 LIMIT sqlc.arg(limitation)::bigint;
+
+-- name: ToggleOrganizationIsLive :one
+UPDATE organization.organizations
+SET is_live = NOT COALESCE(is_live, FALSE)
+WHERE id = $1
+RETURNING id, is_live;
 
 -- name: CreateGoogleMapsVerification :one
 INSERT INTO organization.google_maps_verification
@@ -507,6 +515,70 @@ RETURNING id;
 --     rest_sdk_secret_encrypted = EXCLUDED.rest_sdk_secret_encrypted
 -- RETURNING id, organization_id, email, subscription_id, rest_sdk_client_id_encrypted, rest_sdk_secret_encrypted;
 
+
+-- name: CreateDiscountCode :one
+INSERT INTO organization.discount_codes
+(
+    organization_id,
+    code,
+    discount_code_type,
+    value
+)
+VALUES
+(
+    $1,
+    $2,
+    $3,
+    $4
+)
+RETURNING 
+    id;
+
+-- name: GetDiscountCode :one
+SELECT 
+    id,
+    organization_id,
+    code,
+    discount_code_type,
+    value
+FROM organization.discount_codes
+WHERE code = $1;
+
+-- name: DeleteDiscountCode :exec
+DELETE
+FROM organization.discount_codes
+WHERE id = $1;
+
+-- name: GetAllDiscountCodes :many
+SELECT 
+    id,
+    code,
+    discount_code_type,
+    value,
+    created_at
+FROM organization.discount_codes
+WHERE id >= sqlc.arg(offset_id)::bigint
+AND organization_id = $1
+LIMIT $2;
+
+-- name: IsDiscountCodeValid :one
+SELECT (
+    EXISTS (
+        SELECT 1 
+        FROM organization.discount_codes
+        WHERE organization.discount_codes.code = $1
+    )
+    AND
+    NOT EXISTS (
+        SELECT 1 
+        FROM _order.orders
+        WHERE _order.orders.discount_code_id IN (
+            SELECT organization.discount_codes.id from organization.discount_codes WHERE organization.discount_codes.code = $1
+        )
+    )
+) AS is_discount_code_valid;
+
+
 -- name: GetPayPalCredentialByOrganizationID :one
 SELECT 
     id, 
@@ -679,6 +751,7 @@ SELECT
     organization.organizations.currency,
     organization.organizations.duty_free_km,
     organization.organizations.rating,
+    organization.organizations.is_live,
     organization.organizations.is_deleted,
     ST_X(organization.organizations.address_geog::geometry)::float AS address_longitude,
     ST_Y(organization.organizations.address_geog::geometry)::float AS address_latitude

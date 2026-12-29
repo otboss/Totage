@@ -87,8 +87,18 @@ export const routes: Routes = [
     path: AppRoutes.PaymentMethodEditBitcoinLightning(null),
     loadComponent: () => import('./home/dashboard/organization/add-edit-order-payment-method/add-edit-order-payment-method.page').then( m => m.AddEditOrderPaymentMethodPage)
   },
-
-
+  {
+    path: AppRoutes.AddEditDiscountCode(null),
+    loadComponent: () => import('./home/dashboard/organization/add-edit-discount-code/add-edit-discount-code.page').then( m => m.AddEditDiscountCodePage)
+  },
+  {
+    path: AppRoutes.GoLive(null),
+    loadComponent: () => import('./home/dashboard/organization/go-live/go-live.page').then( m => m.GoLivePage)
+  },
+  {
+    path: AppRoutes.AddEditInstagram(null),
+    loadComponent: () => import('./home/dashboard/organization/add-edit-instagram/add-edit-instagram.page').then( m => m.AddEditInstagramPage)
+  },
   {
     path: 'select-location',
     loadComponent: () => import('./shared/select-location/select-location.page').then( m => m.SelectLocationPage)
@@ -121,5 +131,17 @@ export const routes: Routes = [
   {
     path: AppRoutes.LocationSelector(),
     loadComponent: () => import('./shared/components/location-selector/location-selector.page').then( m => m.LocationSelectorPage)
+  },
+  {
+    path: 'add-edit-discount-code',
+    loadComponent: () => import('./home/dashboard/organization/add-edit-discount-code/add-edit-discount-code.page').then( m => m.AddEditDiscountCodePage)
+  },
+  {
+    path: 'add-edit-instagram',
+    loadComponent: () => import('./home/dashboard/organization/add-edit-instagram/add-edit-instagram.page').then( m => m.AddEditInstagramPage)
+  },
+  {
+    path: 'go-live',
+    loadComponent: () => import('./home/dashboard/organization/go-live/go-live.page').then( m => m.GoLivePage)
   },
 ];

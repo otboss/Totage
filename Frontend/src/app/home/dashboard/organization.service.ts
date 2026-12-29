@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { createClient } from '@connectrpc/connect';
 import { environment } from 'src/environments/environment';
-import { CreateOrganizationCommand, GetAccountsQuery, GetEnabledPaymentMethodsQuery, GetEnabledPaymentMethodsQuerySchema, GetOrganizationQuery, GetOrganizationsQuery, OrganizationService as OrganizationServ } from '../../shared/services/client/modules/organization/api/organization_pb';
+import { CreateOrganizationCommand, GetAccountsQuery, GetEnabledOrderTypesQuery, GetEnabledPaymentMethodsQuery, GetEnabledPaymentMethodsQuerySchema, GetOrganizationQuery, GetOrganizationsQuery, OrganizationService as OrganizationServ, ToggleIsLiveCommand } from '../../shared/services/client/modules/organization/api/organization_pb';
 import { CreateRentalVehicleCommand, CreateTruckCommand, GeocodingQuery, GetRentalVehiclesQuery, GetTrucksQuery, GetVehiclesQuery, LogisticService, ReverseGeocodingQuery } from 'src/app/shared/services/client/modules/logistic/api/logistic_pb';
 import { UserSessionService } from 'src/app/user-session.service';
 import { GetOrganizationOrdersQuery, OrderService } from 'src/app/shared/services/client/modules/order/api/order_pb';
@@ -107,7 +107,7 @@ export class OrganizationService {
     })
   }
 
-  private async getEnabledPaymentMethods(requestBody: GetEnabledPaymentMethodsQuery){
+  async getEnabledPaymentMethods(requestBody: GetEnabledPaymentMethodsQuery){
     const client = createClient(OrganizationServ, environment.connectTransport)
     return await client.getEnabledPaymentMethodsHandler(requestBody,{
       headers: {
@@ -115,5 +115,22 @@ export class OrganizationService {
       }
     })
   }
-  
+
+  async getEnabledOrderTypes(requestBody: GetEnabledOrderTypesQuery){
+    const client = createClient(OrganizationServ, environment.connectTransport)
+    return await client.getEnabledOrderTypesHandler(requestBody,{
+      headers: {
+        "Authorization": `Bearer ${this.userSessionService.getAuthToken().jwtToken}`
+      }
+    })
+  }
+
+  async toggleIsLive(requestBody: ToggleIsLiveCommand){
+    const client = createClient(OrganizationServ, environment.connectTransport)
+    return await client.toggleIsLiveHandler(requestBody,{
+      headers: {
+        "Authorization": `Bearer ${this.userSessionService.getAuthToken().jwtToken}`
+      }
+    })
+  }
 }

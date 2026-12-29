@@ -32,20 +32,36 @@ CREATE TABLE IF NOT EXISTS organization.organizations
     duty_free_km FLOAT NOT NULL DEFAULT 0,
     rating SMALLINT NOT NULL CHECK (rating >= 1 AND rating <= 5) DEFAULT 5,
     is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    is_live BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_user FOREIGN KEY (owner_user_id) REFERENCES _user.users(id) ON DELETE CASCADE
 );
 CREATE INDEX idx_organization_address_geog ON organization.organizations USING GIST(address_geog);
 
-CREATE TABLE IF NOT EXISTS organization.email_address_verification
+CREATE TABLE IF NOT EXISTS organization.discount_codes
 (
     id BIGSERIAL PRIMARY KEY,
-    user_id BIGSERIAL NOT NULL UNIQUE,
-    verification_code_id UUID NOT NULL UNIQUE,
-    CONSTRAINT fk_verification_code FOREIGN KEY (verification_code_id) REFERENCES shared.verification_codes(id) ON DELETE CASCADE,
-    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES _user.users(id) ON DELETE CASCADE
+    organization_id BIGSERIAL NOT NULL,
+    code CHARACTER(16) UNIQUE NOT NULL,
+    discount_code_type _order.disconut_code_type NOT NULL,
+    value FLOAT NOT NULL CHECK (
+        (discount_code_type = 'PERCENT' AND value > 0 AND value < 1)
+        OR
+        (discount_code_type = 'FIXED' AND value > 0)
+    ),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_organization FOREIGN KEY (organization_id) REFERENCES organization.organizations(id) ON DELETE CASCADE
 );
+
+-- CREATE TABLE IF NOT EXISTS organization.email_address_verification
+-- (
+--     id BIGSERIAL PRIMARY KEY,
+--     user_id BIGSERIAL NOT NULL UNIQUE,
+--     verification_code_id UUID NOT NULL UNIQUE,
+--     CONSTRAINT fk_verification_code FOREIGN KEY (verification_code_id) REFERENCES shared.verification_codes(id) ON DELETE CASCADE,
+--     CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES _user.users(id) ON DELETE CASCADE
+-- );
 
 CREATE TABLE IF NOT EXISTS organization.google_maps_verification
 (

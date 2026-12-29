@@ -3,19 +3,20 @@ import { Component, OnInit, ViewChild, ChangeDetectionStrategy, signal, computed
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonHeader, IonTitle, IonToolbar, IonTabBar, IonTabButton, IonIcon, IonTab, IonTabs, IonButton, IonButtons, IonBackButton, IonCard, IonText, IonRippleEffect, IonFab, IonFabButton, IonSegment, IonSegmentButton, IonLabel, IonSearchbar, IonRefresher, IonRefresherContent, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { add, albumsOutline, basketOutline, cardOutline, carOutline, eggOutline, libraryOutline, logoBitcoin, logoPaypal, peopleCircle, peopleOutline, personOutline, searchOutline, settingsOutline, starOutline, star, starHalf, waterOutline, refreshOutline, cubeOutline, checkmarkCircle, flashOutline } from 'ionicons/icons';
+import { add, albumsOutline, basketOutline, cardOutline, carOutline, eggOutline, libraryOutline, logoBitcoin, logoPaypal, peopleCircle, peopleOutline, personOutline, searchOutline, settingsOutline, starOutline, star, starHalf, waterOutline, refreshOutline, cubeOutline, checkmarkCircle, flashOutline, addOutline, pricetagOutline, radioOutline, snowOutline, flameOutline, constructOutline, chevronForwardOutline } from 'ionicons/icons';
 import { AppRoutes } from 'src/constants/AppRoutes';
 import { Assets } from 'src/constants/Assets';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Account, GetAccountsQuerySchema, GetAccountsResponse, GetEnabledPaymentMethodsQuerySchema, GetOrganizationQuerySchema, GetOrganizationResponse } from 'src/app/shared/services/client/modules/organization/api/organization_pb';
+import { Account, GetAccountsQuerySchema, GetAccountsResponse, GetEnabledOrderTypesQuerySchema, GetEnabledPaymentMethodsQuerySchema, GetOrganizationQuerySchema, GetOrganizationResponse } from 'src/app/shared/services/client/modules/organization/api/organization_pb';
 import { Location } from '@angular/common';
 import { OrganizationService } from '../organization.service';
 import { create } from '@bufbuild/protobuf';
 import { InfiniteScrollCustomEvent, RefresherCustomEvent } from '@ionic/core';
-import { GetVehiclesQuerySchema, GetVehiclesResponse, Vehicle } from 'src/app/shared/services/client/modules/logistic/api/logistic_pb';
+import { FuelType, GetVehiclesQuerySchema, GetVehiclesResponse, Vehicle } from 'src/app/shared/services/client/modules/logistic/api/logistic_pb';
 import { GetOrganizationOrdersQuerySchema, GetOrganizationOrdersResponse } from 'src/app/shared/services/client/modules/order/api/order_pb';
 import { OrderType } from 'src/app/shared/services/client/shared/api/order_type_pb';
 import { PaymentMethod } from 'src/app/shared/services/client/shared/api/payment_method_pb';
+import { TitleCasePipe } from '@angular/common';
 // import { GetOrdersQuerySchema, GetOrdersResponse } from 'src/app/shared/services/client/modules/order/api/order_pb';
 
 @Component({
@@ -24,7 +25,7 @@ import { PaymentMethod } from 'src/app/shared/services/client/shared/api/payment
   styleUrls: ['./organization.page.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, FormsModule, IonTabBar, IonTabButton, IonIcon, IonTab, IonTabs, IonButton, IonButtons, IonBackButton, IonCard, IonText, IonRippleEffect, IonFab, IonFabButton, IonSegment, IonSegmentButton, IonLabel, IonSearchbar, IonRefresher, IonRefresherContent, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent]
+  imports: [TitleCasePipe, IonContent, IonHeader, IonTitle, IonToolbar, FormsModule, IonTabBar, IonTabButton, IonIcon, IonTab, IonTabs, IonButton, IonButtons, IonBackButton, IonCard, IonText, IonRippleEffect, IonFab, IonFabButton, IonSegment, IonSegmentButton, IonLabel, IonSearchbar, IonRefresher, IonRefresherContent, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent]
 })
 export class OrganizationPage implements OnInit {
 
@@ -36,6 +37,7 @@ export class OrganizationPage implements OnInit {
   readonly honeyImage: string = Assets.Images.honey
   readonly cesspoolImage: string = Assets.Images.cesspool
   readonly dashboardPage: string = AppRoutes.Dashboard()
+  readonly PaymentMethod = PaymentMethod
   readonly storefrontIcon: string =  Assets.Images.storefront
   isSearchOn: boolean = false
   
@@ -82,7 +84,7 @@ export class OrganizationPage implements OnInit {
   ])
 
   constructor(private location: Location, private router: Router, private route: ActivatedRoute, private organizationService: OrganizationService) {
-    addIcons({starOutline, star, starHalf, cubeOutline, flashOutline, settingsOutline, basketOutline, carOutline, checkmarkCircle, peopleOutline, libraryOutline, personOutline, add, albumsOutline, waterOutline, eggOutline, cardOutline, logoPaypal, logoBitcoin, searchOutline, refreshOutline })
+    addIcons({starOutline, chevronForwardOutline, constructOutline, flameOutline, snowOutline, addOutline, radioOutline, pricetagOutline, star, starHalf, cubeOutline, flashOutline, settingsOutline, basketOutline, carOutline, checkmarkCircle, peopleOutline, libraryOutline, personOutline, add, albumsOutline, waterOutline, eggOutline, cardOutline, logoPaypal, logoBitcoin, searchOutline, refreshOutline })
   }
 
   async ngOnInit() {
@@ -160,6 +162,16 @@ export class OrganizationPage implements OnInit {
     }
   }
 
+  async refreshOrderTypes(){
+    const getEnabledOrderTypesResponse = await this.organizationService.getEnabledOrderTypes(
+      create(GetEnabledOrderTypesQuerySchema, {
+        organizationId: BigInt(this.organization().id)
+      })
+    )
+
+    this.enabledOrderTypes.set(new Set(getEnabledOrderTypesResponse.orderTypes))
+  }
+
   async refreshPaymentMethods(){
     // const enabledPaymentMethods = await this.organizationService.getEnabledPaymentMethods(
     //   create(GetEnabledPaymentMethodsQuerySchema, {
@@ -205,9 +217,9 @@ export class OrganizationPage implements OnInit {
     this.activeTabName = event.target.value
   }
 
-  goToSettings(){
-    this.router.navigateByUrl(AppRoutes.OrganizationSettings(this.organization().id.toString()))
-  }
+  // goToSettings(){
+  //   this.router.navigateByUrl(AppRoutes.OrganizationSettings(this.organization().id.toString()))
+  // }
 
   goToAddVehiclePage(){
     this.router.navigateByUrl(AppRoutes.VehiclesCreate(this.organization().id.toString())),
@@ -296,8 +308,132 @@ export class OrganizationPage implements OnInit {
     })
   }
 
-  PaymentMethod = PaymentMethod
+  openAddDiscountModal(){
+
+  }
+
+  navigateToAddEditDiscountCodePage(){
+    this.router.navigateByUrl(AppRoutes.AddEditDiscountCode(this.organization()?.id?.toString() ?? null))
+  }
+
+  navigateToAddEditInstagramPage(){
+    this.router.navigateByUrl(AppRoutes.AddEditInstagram(this.organization()?.id?.toString() ?? null))
+  }
+
+  navigateToGoLivePage(){
+    this.router.navigateByUrl(AppRoutes.GoLive(this.organization()?.id?.toString() ?? null), {
+      state: {
+        organization: this.organization()
+      }
+    })
+  }
+
+
+  enabledOrderTypes = signal<Set<OrderType>>(new Set())
+
+  readonly orderTypeCards = computed<{
+    type: OrderType;
+    name: string;
+    isConfigured: boolean;
+    theme: 'amber' | 'blue' | 'slate' | 'emerald' | 'orange' | 'gold';
+    ionIcon?: string;
+  }[]>(() => {
+    const enabled = this.enabledOrderTypes();
+
+    return [
+      {
+        type: OrderType.VEHICLE_RENTAL,
+        name: 'Vehicle Rental',
+        isConfigured: enabled.has(OrderType.VEHICLE_RENTAL),
+        theme: 'blue',
+        ionIcon: carOutline,
+      },
+      {
+        type: OrderType.FREIGHT,
+        name: 'Freight',
+        isConfigured: enabled.has(OrderType.FREIGHT),
+        theme: 'amber',
+        ionIcon: cubeOutline,
+      },
+      {
+        type: OrderType.WATER_PURIFIED,
+        name: 'Water (Potable)',
+        isConfigured: enabled.has(OrderType.WATER_PURIFIED),
+        theme: 'blue',
+        ionIcon: waterOutline,
+      },
+      {
+        type: OrderType.WATER_UNPURIFIED,
+        name: 'Water (Non-potable)',
+        isConfigured: enabled.has(OrderType.WATER_UNPURIFIED),
+        theme: 'slate',
+        ionIcon: waterOutline,
+      },
+      {
+        type: OrderType.ICE,
+        name: 'Ice',
+        isConfigured: enabled.has(OrderType.ICE),
+        theme: 'blue',
+        ionIcon: snowOutline,
+      },
+      {
+        type: OrderType.BLOCK,
+        name: 'Blocks',
+        isConfigured: enabled.has(OrderType.BLOCK),
+        theme: 'slate',
+      },
+      {
+        type: OrderType.COCONUT,
+        name: 'Coconuts',
+        isConfigured: enabled.has(OrderType.COCONUT),
+        theme: 'emerald',
+      },
+      {
+        type: OrderType.EGG,
+        name: 'Eggs',
+        isConfigured: enabled.has(OrderType.EGG),
+        theme: 'amber',
+      },
+      {
+        type: OrderType.CHARCOAL,
+        name: 'Charcoal',
+        isConfigured: enabled.has(OrderType.CHARCOAL),
+        theme: 'orange',
+        ionIcon: flameOutline,
+      },
+      {
+        type: OrderType.COOKING_GAS,
+        name: 'Cooking Gas',
+        isConfigured: enabled.has(OrderType.COOKING_GAS),
+        theme: 'orange',
+      },
+      {
+        type: OrderType.HONEY,
+        name: 'Honey',
+        isConfigured: enabled.has(OrderType.HONEY),
+        theme: 'gold',
+      },
+      {
+        type: OrderType.CESSPOOL,
+        name: 'Cesspool',
+        isConfigured: enabled.has(OrderType.CESSPOOL),
+        theme: 'slate',
+      },
+      {
+        type: OrderType.CONSTRUCTION,
+        name: 'Construction',
+        isConfigured: enabled.has(OrderType.CONSTRUCTION),
+        theme: 'amber',
+        ionIcon: constructOutline,
+      },
+    ]
+  })
+
+  getFuelType(val: any){
+    return FuelType[parseInt(val)] ?? null
+  }
 }
+
 
 interface PaymentMethodCard {
   id: PaymentMethod

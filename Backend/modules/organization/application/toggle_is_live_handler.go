@@ -3,19 +3,17 @@ package application
 import (
 	"context"
 	"errors"
-	endpoints "waterordersystem/GOBACKEND/modules/order/api"
-	db_order "waterordersystem/GOBACKEND/modules/order/infrastructure"
+	endpoints "waterordersystem/GOBACKEND/modules/organization/api"
 	db_organization "waterordersystem/GOBACKEND/modules/organization/infrastructure"
 	"waterordersystem/GOBACKEND/utils"
 
 	"connectrpc.com/connect"
 )
 
-func (s *Handlers) CreateDiscountCodeHandler(
+func (s *Handlers) ToggleIsLiveHandler(
 	ctx context.Context,
-	req *connect.Request[endpoints.CreateDiscountCodeCommand],
-) (*connect.Response[endpoints.CreateDiscountCodeResponse], error) {
-
+	req *connect.Request[endpoints.ToggleIsLiveCommand],
+) (*connect.Response[endpoints.ToggleIsLiveResponse], error) {
 	authHeaderValue := req.Header().Get("Authorization")
 	if authHeaderValue == "" {
 		return nil, errors.New("authorization header is missing")
@@ -38,21 +36,18 @@ func (s *Handlers) CreateDiscountCodeHandler(
 	}
 
 	if account.IsAdmin == false {
-		return nil, errors.New("insufficient account permission")
+		return nil, errors.New("not permitted")
 	}
 
-	discountCodeType, exists := endpoints.DiscountCodeType_name[int32(req.Msg.DiscountCodeType)]
-	if exists == false {
-		return nil, errors.New("invalid discount code type provided")
+	result, err := db_organization.Query.ToggleOrganizationIsLive(ctx, req.Msg.OrganizationId)
+	if err != nil {
+		return nil, connect.NewError(
+			connect.CodeInternal,
+			errors.New("internal server error"),
+		)
 	}
 
-	discountCodeId, err := db_order.Query.CreateDiscountCode(ctx, db_order.CreateDiscountCodeParams{
-		Code:             req.Msg.DiscountCode,
-		DiscountCodeType: db_order.OrderDisconutCodeType(discountCodeType),
-		Value:            req.Msg.Value,
-	})
-
-	return connect.NewResponse(&endpoints.CreateDiscountCodeResponse{
-		Id: discountCodeId,
+	return connect.NewResponse(&endpoints.ToggleIsLiveResponse{
+		IsLive: result.IsLive.Bool,
 	}), nil
 }

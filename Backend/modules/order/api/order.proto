@@ -44,9 +44,9 @@ service OrderService {
     rpc SetEnrollmentHandler (SetEnrollmentCommand) returns (SetEnrollmentResponse);
     // rpc GetCompatibleEnrollmentHandler (GetCompatibleEnrollmentQuery) returns (GetCompatibleEnrollmentResponse);
 
-    rpc CreateDiscountCodeHandler (CreateDiscountCodeCommand) returns (CreateDiscountCodeResponse);
-    rpc GetDiscountCodesHandler (GetDiscountCodesQuery) returns (GetDiscountCodesResponse);
-    rpc DeleteDiscountCodeHandler (DeleteDiscountCodeCommand) returns (DeleteDiscountCodeResponse);
+    // rpc CreateDiscountCodeHandler (CreateDiscountCodeCommand) returns (CreateDiscountCodeResponse);
+    // rpc GetDiscountCodesHandler (GetDiscountCodesQuery) returns (GetDiscountCodesResponse);
+    // rpc DeleteDiscountCodeHandler (DeleteDiscountCodeCommand) returns (DeleteDiscountCodeResponse);
 
     rpc GetOrderHandler(GetOrderQuery) returns (GetOrderResponse);
     rpc GetUserOrdersHandler(GetUserOrdersQuery) returns (GetUserOrdersResponse);
@@ -538,41 +538,41 @@ message CreateIceOrderCommand {
     }
 }
 
-message CreateDiscountCodeCommand {
-    int64 organizationId = 1;
-    string discountCode = 2;
-    DiscountCodeType discountCodeType = 3;
-    double value = 4;
-}
+// message CreateDiscountCodeCommand {
+//     int64 organizationId = 1;
+//     string discountCode = 2;
+//     DiscountCodeType discountCodeType = 3;
+//     double value = 4;
+// }
 
-message CreateDiscountCodeResponse {
-    int64 id = 1;
-}
+// message CreateDiscountCodeResponse {
+//     int64 id = 1;
+// }
 
-message GetDiscountCodesQuery {
-    int64 organizationId = 1;
-    shared.Pagination pagination = 2;
-}
+// message GetDiscountCodesQuery {
+//     int64 organizationId = 1;
+//     shared.Pagination pagination = 2;
+// }
 
-message GetDiscountCodesResponse {
-    repeated DiscountCodes discountCodes = 2;
+// message GetDiscountCodesResponse {
+//     repeated DiscountCodes discountCodes = 2;
 
-    message DiscountCodes {
-        string discountCode = 1;
-        DiscountCodeType discountCodeType = 2;
-        double value = 3;
-        string createdAt = 4;
-    }
-}
+//     message DiscountCodes {
+//         string discountCode = 1;
+//         DiscountCodeType discountCodeType = 2;
+//         double value = 3;
+//         string createdAt = 4;
+//     }
+// }
 
-message DeleteDiscountCodeCommand {
-    int64 organizationId = 1;
-    int64 discountCodeId = 2;
-}
+// message DeleteDiscountCodeCommand {
+//     int64 organizationId = 1;
+//     int64 discountCodeId = 2;
+// }
 
-message DeleteDiscountCodeResponse {
+// message DeleteDiscountCodeResponse {
     
-}
+// }
 
 message CreateEggOrderCommand {
     OrderDetails orderDetails = 1;
@@ -837,7 +837,7 @@ message Location {
     optional shared.Coordinates coordinates = 2;
 }
 
-enum DiscountCodeType {
-    FIXED = 0;
-    PERCENT = 1;
-}
+// enum DiscountCodeType {
+//     FIXED = 0;
+//     PERCENT = 1;
+// }

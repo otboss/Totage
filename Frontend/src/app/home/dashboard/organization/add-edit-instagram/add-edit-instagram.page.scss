@@ -1,0 +1,219 @@
+ion-toolbar {
+  --background: var(--ion-background-color, #ffffff);
+}
+
+.page-container {
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 16px 15px 22px;
+}
+
+.header-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 24px;
+
+  .icon-circle {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(
+      135deg,
+      rgba(253, 89, 73, 0.14) 0%,
+      rgba(214, 36, 159, 0.14) 55%,
+      rgba(40, 90, 235, 0.14) 100%
+    );
+
+    ion-icon {
+      font-size: 36px;
+      color: #d6249f;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    padding-top: 16px;
+    padding-bottom: 8px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ion-text-color, #111827);
+  }
+
+  p {
+    margin: 0;
+    max-width: 360px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--ion-color-medium, #6b7280);
+  }
+}
+
+.field-group {
+  padding-bottom: 18px;
+
+  .field-label {
+    display: block;
+    padding-bottom: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ion-text-color, #1f2937);
+  }
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 14px;
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--ion-color-light, #f4f5f8);
+  border: 1.5px solid #e5e7eb;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:focus-within {
+    border-color: var(--ion-color-primary, #3880ff);
+    background: #ffffff;
+  }
+
+  &.invalid {
+    border-color: var(--ion-color-danger, #eb445a);
+  }
+
+  .prefix-icon {
+    font-size: 20px;
+    color: var(--ion-color-medium, #6b7280);
+    flex-shrink: 0;
+  }
+
+  ion-input {
+    --padding-start: 0;
+    --padding-end: 0;
+    font-size: 0.95rem;
+  }
+}
+
+.error-text {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 6px;
+  font-size: 0.8rem;
+  color: var(--ion-color-danger, #eb445a);
+
+  ion-icon {
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+}
+
+.code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 12px;
+  background: var(--ion-color-light, #f4f5f8);
+  border: 1.5px solid #e5e7eb;
+
+  .code-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.84rem;
+    color: var(--ion-text-color, #1f2937);
+    word-break: break-all;
+    line-height: 1.35;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: var(--ion-text-color, #1f2937);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease;
+
+    &:active {
+      background: #f3f4f6;
+    }
+
+    ion-icon {
+      font-size: 16px;
+    }
+  }
+}
+
+.helper-caption {
+  margin: 0;
+  padding-top: 8px;
+  font-size: 0.82rem;
+  color: var(--ion-color-medium, #6b7280);
+}
+
+.info-wrapper {
+  padding-bottom: 22px;
+}
+
+.info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(56, 128, 255, 0.08);
+  border: 1px solid rgba(56, 128, 255, 0.18);
+  font-size: 0.83rem;
+  line-height: 1.42;
+  color: var(--ion-text-color, #1f2937);
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--ion-color-primary, #3880ff);
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+}
+
+.actions-group {
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .primary-btn {
+    --border-radius: 12px;
+    height: 48px;
+    margin: 0;
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  .secondary-btn {
+    --border-radius: 12px;
+    --border-color: #d1d5db
+    --border-width: 1.5px;
+    --color: var(--ion-text-color, #1f2937);
+    --background: #ffffff;
+    height: 48px;
+    margin: 0;
+    font-weight: 600;
+    text-transform: none;
+
+    ion-icon[slot='end'] {
+      font-size: 16px;
+      padding-left: 6px;
+    }
+  }
+}

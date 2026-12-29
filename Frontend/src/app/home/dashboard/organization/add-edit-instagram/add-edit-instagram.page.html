@@ -1,0 +1,114 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/organizations"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Connect Instagram</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-container">
+    <div class="header-section">
+      <div class="icon-circle">
+        <ion-icon name="logo-instagram"></ion-icon>
+      </div>
+      <h1>Add Instagram Page</h1>
+      <p>
+        Link a public Instagram Business or Creator account to add your organization photo
+      </p>
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="onSubmit()">
+      <!-- Username / URL Field -->
+      <div class="field-group">
+        <label class="field-label" for="ig-handle-input">
+          Instagram Username or URL
+        </label>
+        <div
+          class="input-box"
+          [class.invalid]="handleControl.touched && !isValidHandle()"
+        >
+          <ion-icon name="at-outline" class="prefix-icon" aria-hidden="true"></ion-icon>
+          <ion-input
+            id="ig-handle-input"
+            [formControl]="handleControl"
+            placeholder="e.g. @yourbrand or instagram.com"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+          ></ion-input>
+        </div>
+
+        @if (handleControl.touched && !isValidHandle()) {
+          <div class="error-text">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <span>Enter a valid Instagram username or profile link.</span>
+          </div>
+        }
+      </div>
+
+      <!-- Verification Code Box -->
+      <div class="field-group">
+        <label class="field-label">Instagram Verification Code</label>
+        <div class="code-box">
+          <span class="code-value">{{ verificationCode() }}</span>
+          <button
+            type="button"
+            class="copy-btn"
+            (click)="copyVerificationCode()"
+          >
+            <ion-icon
+              [name]="copied() ? 'checkmark-outline' : 'copy-outline'"
+            ></ion-icon>
+            <span>{{ copied() ? 'Copied' : 'Copy' }}</span>
+          </button>
+        </div>
+        <p class="helper-caption">
+          Paste this code into your Instagram bio to verify ownership.
+        </p>
+      </div>
+
+      <!-- Info Callout -->
+      <div class="info-box">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>
+          Only public <strong>Business</strong> or <strong>Creator</strong> accounts can be synced automatically. Personal accounts must be switched in Instagram settings first.
+        </span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="actions-group">
+        <ion-button
+          expand="block"
+          type="submit"
+          class="primary-btn"
+          [disabled]="!isValidHandle() || isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <span>Link Instagram Page</span>
+          }
+        </ion-button>
+
+        <ion-button
+          expand="block"
+          fill="outline"
+          type="button"
+          class="secondary-btn"
+          (click)="openInstagram()"
+          [disabled]="!isValidHandle() || isSubmitting()"
+        >
+          <ion-icon slot="start" name="logo-instagram"></ion-icon>
+          <span>Open Instagram</span>
+          <ion-icon slot="end" name="open-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </form>
+  </div>
+</ion-content>

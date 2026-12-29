@@ -93,5 +93,6 @@ func (s *Handlers) GetOrganizationHandler(
 		InstagramHandle:   instagramHandle,
 		Avatar:            avaterImage,
 		Rating:            int64(organization.Rating),
+		IsLive:            organization.IsLive.Bool,
 	}), nil
 }

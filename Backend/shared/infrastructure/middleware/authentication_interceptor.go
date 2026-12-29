@@ -31,7 +31,8 @@ func AuthenticationInterceptor() connect.UnaryInterceptorFunc {
 				user_endpointsconnect.UserServiceResetPasswordHandlerProcedure:      nil,
 				user_endpointsconnect.UserServiceLoginViaOAuthHandlerProcedure:      nil,
 
-				organization_endpointsconnect.OrganizationServiceGetOrganizationHandlerProcedure: nil,
+				organization_endpointsconnect.OrganizationServiceGetOrganizationHandlerProcedure:  nil,
+				organization_endpointsconnect.OrganizationServiceGetDiscountCodesHandlerProcedure: nil,
 				// organization_endpointsconnect.OrganizationServiceGetSalesUnitsHandlerProcedure:   nil,
 
 				order_endpointsconnect.OrderServiceConfirmBankTransferHandlerProcedure:             nil,
@@ -43,7 +44,6 @@ func AuthenticationInterceptor() connect.UnaryInterceptorFunc {
 				order_endpointsconnect.OrderServiceCreatePotableWaterOrderHandlerProcedure:         nil,
 				order_endpointsconnect.OrderServiceCreateIrrigationWaterOrderHandlerProcedure:      nil,
 				order_endpointsconnect.OrderServiceGetOrderTypesAvailableInCountryHandlerProcedure: nil,
-				order_endpointsconnect.OrderServiceGetDiscountCodesHandlerProcedure:                nil,
 
 				logistic_endpointsconnect.LogisticServiceCompleteLogisticHandlerProcedure:        nil,
 				logistic_endpointsconnect.LogisticServiceGetLogisticScheduleHandlerProcedure:     nil,

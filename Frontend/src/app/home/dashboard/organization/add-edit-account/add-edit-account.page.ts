@@ -1,13 +1,15 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar,IonButtons, IonBackButton, IonButton, IonInput, IonGrid, IonRow, IonToggle, ToastController, NavController, IonRouterOutlet } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonBackButton, IonButton, IonInput, IonGrid, IonRow, IonToggle, ToastController, NavController, IonRouterOutlet, IonCard, IonIcon } from '@ionic/angular/standalone';
 import { AppRoutes } from 'src/constants/AppRoutes';
 import { AddEditAccountValidator } from './add-edit-account.validator';
 import { Account, CreateAccountCommandSchema, GetAccountQuerySchema } from 'src/app/shared/services/client/modules/organization/api/organization_pb';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AddEditAccountService } from './add-edit-account.service';
 import { create } from '@bufbuild/protobuf';
+import { addIcons } from 'ionicons';
+import { carOutline, headsetOutline, shieldCheckmarkOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-add-edit-account',
@@ -15,7 +17,7 @@ import { create } from '@bufbuild/protobuf';
   styleUrls: ['./add-edit-account.page.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, FormsModule, IonButtons, IonBackButton, IonButton, IonInput, IonGrid, IonRow, IonToggle]
+  imports: [IonContent, IonHeader, IonTitle, IonToolbar, FormsModule, IonButtons, IonBackButton, IonButton, IonInput, IonGrid, IonRow, IonToggle, IonCard, IonIcon]
 })
 export class AddEditAccountPage implements OnInit {
   readonly dashboardPage: string = AppRoutes.Dashboard()
@@ -35,7 +37,9 @@ export class AddEditAccountPage implements OnInit {
     private navCtrl: NavController,
     private routerOutlet: IonRouterOutlet,
     private toastController: ToastController,
-  ) { }
+  ) { 
+    addIcons({ headsetOutline, shieldCheckmarkOutline, carOutline })
+  }
 
   async ngOnInit() {
     this.validator.reset()

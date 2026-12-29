@@ -3,8 +3,7 @@ package application
 import (
 	"context"
 	"errors"
-	endpoints "waterordersystem/GOBACKEND/modules/order/api"
-	db_order "waterordersystem/GOBACKEND/modules/order/infrastructure"
+	endpoints "waterordersystem/GOBACKEND/modules/organization/api"
 	db_organization "waterordersystem/GOBACKEND/modules/organization/infrastructure"
 	"waterordersystem/GOBACKEND/utils"
 
@@ -46,7 +45,7 @@ func (s *Handlers) GetDiscountCodesHandler(
 		id = *req.Msg.Pagination.OffsetId
 	}
 
-	discountCodes, err := db_order.Query.GetAllDiscountCodes(ctx, db_order.GetAllDiscountCodesParams{
+	discountCodes, err := db_organization.Query.GetAllDiscountCodes(ctx, db_organization.GetAllDiscountCodesParams{
 		OffsetID:       id,
 		OrganizationID: req.Msg.OrganizationId,
 		Limit:          int32(req.Msg.Pagination.Limit),

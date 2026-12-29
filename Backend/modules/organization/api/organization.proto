@@ -28,6 +28,10 @@ service OrganizationService {
     rpc GetOrganizationHandler (GetOrganizationQuery) returns (GetOrganizationResponse);
 
     rpc SearchPlacesHandler (SearchPlacesQuery) returns (SearchPlacesResponse);
+    rpc CreateDiscountCodeHandler (CreateDiscountCodeCommand) returns (CreateDiscountCodeResponse);
+    rpc GetDiscountCodesHandler (GetDiscountCodesQuery) returns (GetDiscountCodesResponse);
+    rpc DeleteDiscountCodeHandler (DeleteDiscountCodeCommand) returns (DeleteDiscountCodeResponse);
+
     // rpc ApproveOrganizationHandler (ApproveOrganizationCommand) returns (ApproveOrganizationResponse);
 
     // rpc CreateJobTimeslotHandler (CreateJobTimeslotCommand) returns (CreateJobTimeslotResponse);
@@ -69,7 +73,9 @@ service OrganizationService {
     // rpc VerifyEmailAndPhoneHandler (VerifyEmailAndPhoneCommand) returns (VerifyEmailAndPhoneResponse);
 
     rpc GetEnabledPaymentMethodsHandler (GetEnabledPaymentMethodsQuery) returns (GetEnabledPaymentMethodsResponse);
+    rpc GetEnabledOrderTypesHandler (GetEnabledOrderTypesQuery) returns (GetEnabledOrderTypesResponse);
 
+    rpc ToggleIsLiveHandler (ToggleIsLiveCommand) returns (ToggleIsLiveResponse);
     rpc TogglePaypalSupportHandler (TogglePaypalSupportCommand) returns (TogglePaypalSupportResponse);
     rpc ToggleBitcoinSupportHandler (ToggleBitcoinSupportCommand) returns (ToggleBitcoinSupportResponse);
     rpc ToggleBitcoinLightningSupportHandler (ToggleBitcoinLightningSupportCommand) returns (ToggleBitcoinLightningSupportResponse);
@@ -310,6 +316,7 @@ message GetOrganizationResponse {
     double dutyFreeKm = 8;
     int64 rating = 9;
     string googleMapsPlaceId = 10;
+    bool isLive = 12;
     optional string phone = 5;
     optional string instagramHandle = 11;
 
@@ -318,6 +325,42 @@ message GetOrganizationResponse {
         double latitude = 2;
         double longitude = 3;
     }
+}
+
+message CreateDiscountCodeCommand {
+    int64 organizationId = 1;
+    string discountCode = 2;
+    DiscountCodeType discountCodeType = 3;
+    double value = 4;
+}
+
+message CreateDiscountCodeResponse {
+    int64 id = 1;
+}
+
+message GetDiscountCodesQuery {
+    int64 organizationId = 1;
+    shared.Pagination pagination = 2;
+}
+
+message GetDiscountCodesResponse {
+    repeated DiscountCodes discountCodes = 2;
+
+    message DiscountCodes {
+        string discountCode = 1;
+        DiscountCodeType discountCodeType = 2;
+        double value = 3;
+        string createdAt = 4;
+    }
+}
+
+message DeleteDiscountCodeCommand {
+    int64 organizationId = 1;
+    int64 discountCodeId = 2;
+}
+
+message DeleteDiscountCodeResponse {
+    
 }
 
 // message CreateJobTimeslotCommand {
@@ -746,6 +789,22 @@ message GetEnabledPaymentMethodsResponse {
     repeated shared.PaymentMethod paymentMethods = 1;
 }
 
+message GetEnabledOrderTypesQuery {
+    int64 organizationId = 1;
+}
+
+message GetEnabledOrderTypesResponse {
+    repeated shared.OrderType orderTypes = 1;
+}
+
+message ToggleIsLiveCommand {
+    int64 organizationId = 1;
+}
+
+message ToggleIsLiveResponse {
+    bool isLive = 1;
+}
+
 message TogglePaypalSupportCommand {
     int64 organizationId = 1;
     string paypalRestSdkClientId = 2;
@@ -784,3 +843,8 @@ message ToggleBitcoinLightningSupportResponse {
 //     repeated int64 quantities = 3;
 //     string unit = 4;
 // }
+
+enum DiscountCodeType {
+    FIXED = 0;
+    PERCENT = 1;
+}
