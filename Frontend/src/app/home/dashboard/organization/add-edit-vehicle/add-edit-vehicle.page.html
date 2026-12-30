@@ -1,679 +1,678 @@
-<ion-header [translucent]="true" class="ion-no-border">
-  <ion-toolbar>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="clean-toolbar">
     <ion-buttons slot="start">
-      <ion-back-button [defaultHref]="dashboardPage"></ion-back-button>
+      <ion-back-button [defaultHref]="dashboardPage" text=""></ion-back-button>
     </ion-buttons>
     <ion-title>{{ vehicle == null ? 'Add' : 'Edit' }} Vehicle</ion-title>
-    <ion-buttons slot="end">
-       <div class="header-action-icons">
-        @if(vehicle != null){
-          <ion-icon icon="trash-bin-outline" color="danger" (click)="deleteVehicle()"></ion-icon>
-        }
-       </div>
-    </ion-buttons>
+    @if (vehicle != null) {
+      <ion-buttons slot="end" class="header-action-icons">
+        <ion-button color="danger" fill="clear" (click)="deleteVehicle()">
+          <ion-icon slot="icon-only" name="trash-bin-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <form #form (submit)="onSubmit()">
-    <div class="swiper-container">
-      <swiper-container #swiper space-between="30" slides-per-view="1" class="swiper-no-swiping" auto-height="true" slides-per-view="1">
-        <swiper-slide>
-          <div class="swiper-slide-inner-container">
-            <ion-grid>
+<ion-content class="page-background">
+  <swiper-container #swiper class="swiper-container" allow-touch-move="false">
+    
+    <!-- SLIDE 1: VEHICLE DETAILS -->
+    <swiper-slide>
+      <div class="swiper-slide-inner-container">
+        <div class="form-container">
 
-                <ion-row>
-                  <ion-input 
-                    #yearField 
-                    fill="outline" 
-                    label="Year" 
-                    type="number"
-                    labelPlacement="floating" 
-                    [errorText]="formErrorsVehicle().year"
-                    (keyup)="updateVehicleForm('year',  BigInt((yearField.value || '0').toString()))"
-                    [class.ion-touched]="isSubmitAttempted && formErrorsVehicle().year"
-                    [class.ion-invalid]="isSubmitAttempted && formErrorsVehicle().year"
-                    (ionBlur)="formErrorsVehicle().year && showFieldErrorsVehicle($event.target)"
-                    [disabled]="vehicle != null"
-                    [value]="vehicle?.year ?? ''"
-                    >
-                  </ion-input>
-                </ion-row>
+          <!-- Card 1: Core Specs -->
+          <div class="form-section-card">
+            <div class="section-header">
+              <h3>Vehicle Specifications</h3>
+              @if (vehicle != null) {
+                <span class="badge-readonly">Locked</span>
+              }
+            </div>
 
-                <ion-row>
-                  <ion-input 
-                    #makeField 
-                    fill="outline" 
-                    label="Make" 
-                    labelPlacement="floating" 
-                    [errorText]="formErrorsVehicle().make"
-                    (keyup)="updateVehicleForm('make',  makeField.value.toString())"
-                    [class.ion-touched]="isSubmitAttempted && formErrorsVehicle().make"
-                    [class.ion-invalid]="isSubmitAttempted && formErrorsVehicle().make"
-                    (ionBlur)="formErrorsVehicle().make && showFieldErrorsVehicle($event.target)"
-                    [disabled]="vehicle != null"
-                    [value]="vehicle?.make ?? ''"
-                    >
-                  </ion-input>
-                </ion-row>
+            <div class="input-row-grid">
+              <div class="field-wrapper">
+                <ion-input
+                  label="Year"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  type="number"
+                  placeholder="e.g. 2022"
+                  [value]="validatorVehicle.formValues().year || ''"
+                  (ionInput)="updateVehicleForm('year', BigInt($any($event).target.value))"
+                  [readonly]="vehicle != null"
+                  [class.readonly-input]="vehicle != null">
+                </ion-input>
+                @if (isSubmitAttempted && formErrorsVehicle().year) {
+                  <span class="error-text">{{ formErrorsVehicle().year }}</span>
+                }
+              </div>
 
-                <ion-row>
-                  <ion-input 
-                    #modelField 
-                    fill="outline" 
-                    label="Model" 
-                    labelPlacement="floating" 
-                    [errorText]="formErrorsVehicle().model"
-                    (keyup)="updateVehicleForm('model',  modelField.value.toString())"
-                    [class.ion-touched]="isSubmitAttempted && formErrorsVehicle().model"
-                    [class.ion-invalid]="isSubmitAttempted && formErrorsVehicle().model"
-                    (ionBlur)="formErrorsVehicle().model && showFieldErrorsVehicle($event.target)"
-                    [disabled]="vehicle != null"
-                    [value]="vehicle?.model ?? ''"
-                    >
-                  </ion-input>
-                </ion-row>
+              <div class="field-wrapper">
+                <ion-input
+                  label="Make"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  placeholder="e.g. Toyota, Isuzu"
+                  [value]="validatorVehicle.formValues().make"
+                  (ionInput)="updateVehicleForm('make', $any($event).target.value)"
+                  [readonly]="vehicle != null"
+                  [class.readonly-input]="vehicle != null">
+                </ion-input>
+                @if (isSubmitAttempted && formErrorsVehicle().make) {
+                  <span class="error-text">{{ formErrorsVehicle().make }}</span>
+                }
+              </div>
+            </div>
 
-                <ion-row>
-                  <ion-input 
-                    #chassisNumberField 
-                    fill="outline" 
-                    label="Chassis Number" 
-                    labelPlacement="floating" 
-                    [errorText]="formErrorsVehicle().chassisNumber"
-                    (keyup)="updateVehicleForm('chassisNumber',  chassisNumberField.value.toString())"
-                    [class.ion-touched]="isSubmitAttempted && formErrorsVehicle().chassisNumber"
-                    [class.ion-invalid]="isSubmitAttempted && formErrorsVehicle().chassisNumber"
-                    (ionBlur)="formErrorsVehicle().chassisNumber && showFieldErrorsVehicle($event.target)"
-                    [disabled]="vehicle != null"
-                    [value]="vehicle?.chassisNumber ?? ''"
-                    >
-                  </ion-input>
-                </ion-row>
+            <div class="field-wrapper">
+              <ion-input
+                label="Model"
+                labelPlacement="stacked"
+                fill="outline"
+                placeholder="e.g. Hilux, NPR 75, HiAce"
+                [value]="validatorVehicle.formValues().model"
+                (ionInput)="updateVehicleForm('model', $any($event).target.value)"
+                [readonly]="vehicle != null"
+                [class.readonly-input]="vehicle != null">
+              </ion-input>
+              @if (isSubmitAttempted && formErrorsVehicle().model) {
+                <span class="error-text">{{ formErrorsVehicle().model }}</span>
+              }
+            </div>
 
-                <ion-row>
-                  <ion-input 
-                    #licensePlateNumberField 
-                    fill="outline" 
-                    label="License Plate Number" 
-                    labelPlacement="floating" 
-                    [errorText]="formErrorsVehicle().licensePlateNumber"
-                    (keyup)="updateVehicleForm('licensePlateNumber',  licensePlateNumberField.value.toString())"
-                    [class.ion-touched]="isSubmitAttempted && formErrorsVehicle().licensePlateNumber"
-                    [class.ion-invalid]="isSubmitAttempted && formErrorsVehicle().licensePlateNumber"
-                    (ionBlur)="formErrorsVehicle().licensePlateNumber && showFieldErrorsVehicle($event.target)"
-                    [disabled]="vehicle != null"
-                    [value]="vehicle?.licensePlateNumber ?? ''"
-                    >
-                  </ion-input>
-                </ion-row>
+            <div class="field-wrapper">
+              <ion-select
+                label="Fuel Type"
+                labelPlacement="stacked"
+                fill="outline"
+                interface="popover"
+                placeholder="Select fuel type"
+                [value]="getFuelType(validatorVehicle.formValues().fuelType)"
+                (ionChange)="updateVehicleForm('fuelType', getFuelTypeNumberFromFuelName($any($event).detail.value))">
+                @for (fuelType of fuelTypeOptions; track $index) {
+                  <ion-select-option [value]="fuelType">{{ fuelType }}</ion-select-option>
+                }
+              </ion-select>
+              @if (isSubmitAttempted && formErrorsVehicle().fuelType) {
+                <span class="error-text">{{ formErrorsVehicle().fuelType }}</span>
+              }
+            </div>
 
-                <ion-row>
-                  <ion-input 
-                    #seatingCapacityField
-                    type="number"
-                    fill="outline" 
-                    label="Seating Capacity" 
-                    labelPlacement="floating" 
-                    [errorText]="formErrorsVehicle().seatingCapacity"
-                    (keyup)="updateVehicleForm('seatingCapacity',  BigInt((seatingCapacityField.value || '0').toString()))"
-                    [class.ion-touched]="isSubmitAttempted && formErrorsVehicle().seatingCapacity"
-                    [class.ion-invalid]="isSubmitAttempted && formErrorsVehicle().seatingCapacity"
-                    (ionBlur)="formErrorsVehicle().seatingCapacity && showFieldErrorsVehicle($event.target)"
-                    [disabled]="vehicle != null"
-                    [value]="vehicle?.seatingCapacity ?? ''"
-                    >
-                  </ion-input>
-                </ion-row>
-
-                  <ion-select 
-                    #fuelTypeField 
-                    label="Fuel Type" 
-                    label-placement="floating" 
-                    fill="outline" 
-                    interface="popover"
-                    [errorText]="formErrorsVehicle().fuelType"
-                    (ionChange)="updateVehicleForm('fuelType',  getFuelTypeNumberFromFuelName($event.detail.value))"
-                    [class.ion-touched]="isSubmitAttempted && formErrorsVehicle().fuelType"
-                    [class.ion-invalid]="isSubmitAttempted && formErrorsVehicle().fuelType"
-                    (ionBlur)="formErrorsVehicle().fuelType && showFieldErrorsVehicle($event.target)"
-                    [disabled]="vehicle != null"
-                    [value]="getFuelType(vehicle?.fuelType) ?? ''">
-                    @for(fuelType of fuelTypeOptions; track $index){
-                      <ion-select-option [value]="fuelType">{{ fuelType }}</ion-select-option>
-                    }
-                  </ion-select>
-                  
-                  <ion-row>
-                    <ion-input 
-                      #driverAccountIdField
-                      fill="outline" 
-                      label="Driver" 
-                      labelPlacement="floating" 
-                      [errorText]="formErrorsVehicle().driverAccountId"
-                      readonly="true"
-                      [class.ion-touched]="isSubmitAttempted && formErrorsVehicle().driverAccountId"
-                      [class.ion-invalid]="isSubmitAttempted && formErrorsVehicle().driverAccountId"
-                      (ionBlur)="formErrorsVehicle().driverAccountId && showFieldErrorsVehicle($event.target)"
-                      [value]="getDriverAccountId()"
-                      (click)="toggleSelectDriverModal(true)"
-                      >
-                    </ion-input>
-                  </ion-row>
-
-                  <ion-modal [isOpen]="isSelectDriverModalOpen">
-                    <ng-template>
-                      <ion-header [translucent]="true" class="ion-no-border">
-                        <ion-toolbar>
-                          <ion-title>Select Driver</ion-title>
-                          <ion-buttons slot="end">
-                            <ion-button (click)="toggleSelectDriverModal(false)">Close</ion-button>
-                          </ion-buttons>
-                        </ion-toolbar>
-                      </ion-header>
-                      <ion-content>
-
-                        <!-- TODO: Implement infinite scrolling list -->
-                        @if(drivers != null){
-                          @for(driver of drivers; track $index){
-                            <div class="driver-row" (click)="selectDriver(driver.accountId)">
-                              <div>
-                                ID: {{ driver.accountId }}
-                              </div>
-                              <div>
-                                {{ driver.firstName }} {{ driver.lastName }}
-                              </div>
-                              <div>
-                                {{ driver.email }}
-                              </div>
-                            </div>
-                          }
-                        }
-                        
-                      </ion-content>
-                    </ng-template>
-                  </ion-modal>
-
-                  <ion-row>
-                    <div class="checkbox-option">
-                      <div>
-                        <ion-checkbox 
-                          (ionChange)="updateVehicleForm('isManualTransmission', $event.detail.checked)" 
-                          [disabled]="vehicle != null"
-                          [checked]="vehicle?.isManualTransmission ?? false">
-                        </ion-checkbox>
-                      </div>
-                      <div>
-                        Manual Transmission?
-                      </div>
-                    </div>
-                  </ion-row>
-
-                  <div class="vehicle-details-section">
-                    Select Vehicle Type
-                  </div>
-                  <ion-segment [scrollable]="true" [value]="vehicleCategory" (ionChange)="setVehicleCategory($event.detail.value)">
-                    <ion-segment-button value="commercial">
-                      <span>Commercial</span>
-                    </ion-segment-button>
-                    <ion-segment-button value="private">
-                      <span>Private</span>
-                    </ion-segment-button>
-                  </ion-segment>
-
-                  @if(vehicleCategory === "commercial"){
-                    <div>
-
-                      <ion-row>
-                        <div class="vehicle-cat-toggle-container">
-                          Enable  <ion-toggle [checked]="getIsCommercialEnabled()" (ionChange)="updateTruckForm('truck.isPublic', $event.detail.checked)"></ion-toggle>
-                        </div>
-                      </ion-row>
-
-                      <ion-row>
-                        <ion-input 
-                          #bedLengthField 
-                          fill="outline" 
-                          type="number"
-                          label="Bed Length (mm)" 
-                          labelPlacement="floating" 
-                          [errorText]="$safeNavigationMigration(formErrorsTruck().truck?.bedSize?.lengthMm)"
-                          (keyup)="updateTruckForm('truck.bedSize.lengthMm',  parseFloat((bedLengthField.value || '0').toString()))"
-                          [class.ion-touched]="isSubmitAttempted && formErrorsTruck().truck?.bedSize?.lengthMm"
-                          [class.ion-invalid]="isSubmitAttempted && formErrorsTruck().truck?.bedSize?.lengthMm"
-                          (ionBlur)="formErrorsTruck().truck?.bedSize?.lengthMm && showFieldErrorsTruck($event.target)"
-                          [disabled]="!getIsCommercialEnabled() || truck != null"
-                          [value]="truck?.bedSize.lengthMm ?? ''"
-                          >
-                        </ion-input>
-                      </ion-row>
-
-                      <ion-row>
-                        <ion-input 
-                          #bedWidthField 
-                          fill="outline" 
-                          type="number"
-                          label="Bed Width (mm)" 
-                          labelPlacement="floating" 
-                          [errorText]="$safeNavigationMigration(formErrorsTruck().truck?.bedSize?.widthMm)"
-                          (keyup)="updateTruckForm('truck.bedSize.widthMm',  parseInt((bedWidthField.value || '0').toString()))"
-                          [class.ion-touched]="isSubmitAttempted && formErrorsTruck().truck?.bedSize?.widthMm"
-                          [class.ion-invalid]="isSubmitAttempted && formErrorsTruck().truck?.bedSize?.widthMm"
-                          (ionBlur)="formErrorsTruck().truck?.bedSize?.widthMm && showFieldErrorsTruck($event.target)"
-                          [disabled]="!getIsCommercialEnabled() || truck != null"
-                          [value]="truck?.bedSize.widthMm ?? ''"
-                          >
-                        </ion-input>
-                      </ion-row>
-
-                      <ion-row>
-                        <ion-input 
-                          #bedHeightField 
-                          fill="outline" 
-                          type="number"
-                          label="Bed Height (mm)" 
-                          labelPlacement="floating" 
-                          [errorText]="$safeNavigationMigration(formErrorsTruck().truck?.bedSize?.heightMm)"
-                          (keyup)="updateTruckForm('truck.bedSize.heightMm',  parseInt((bedHeightField.value || '0').toString()))"
-                          [class.ion-touched]="isSubmitAttempted && formErrorsTruck().truck?.bedSize?.heightMm"
-                          [class.ion-invalid]="isSubmitAttempted && formErrorsTruck().truck?.bedSize?.heightMm"
-                          (ionBlur)="formErrorsTruck().truck?.bedSize?.heightMm && showFieldErrorsTruck($event.target)"
-                          [disabled]="!getIsCommercialEnabled() || truck != null"
-                          [value]="truck?.bedSize.heightMm ?? ''"
-                          >
-                        </ion-input>
-                      </ion-row>
-
-                      <ion-row>
-                        <ion-input 
-                          #truckCostField
-                          type="number"
-                          fill="outline" 
-                          label="Cost" 
-                          labelPlacement="floating" 
-                          [errorText]="$safeNavigationMigration(formErrorsTruck().truck?.cost)"
-                          (keyup)="updateTruckForm('truck.cost',  parseInt((truckCostField.value || '0').toString()))"
-                          [class.ion-touched]="isSubmitAttempted && formErrorsTruck().truck?.cost"
-                          [class.ion-invalid]="isSubmitAttempted && formErrorsTruck().truck?.cost"
-                          (ionBlur)="formErrorsTruck().truck?.cost && showFieldErrorsTruck($event.target)"
-                          [disabled]="!getIsCommercialEnabled()"
-                          [value]="truck?.cost ?? ''"
-                          >
-                        </ion-input>
-                      </ion-row>
-
-                      <ion-row>
-                        <ion-input 
-                          #truckFreightPricePerKmField
-                          type="number"
-                          fill="outline" 
-                          label="Freight Cost Per Km" 
-                          labelPlacement="floating" 
-                          [errorText]="$safeNavigationMigration(formErrorsTruck().truck?.freightPricePerKm)"
-                          (keyup)="updateTruckForm('truck.freightPricePerKm',  parseInt((truckFreightPricePerKmField.value || '0').toString()))"
-                          [class.ion-touched]="isSubmitAttempted && formErrorsTruck().truck?.freightPricePerKm"
-                          [class.ion-invalid]="isSubmitAttempted && formErrorsTruck().truck?.freightPricePerKm"
-                          (ionBlur)="formErrorsTruck().truck?.freightPricePerKm && showFieldErrorsTruck($event.target)"
-                          [disabled]="!getIsCommercialEnabled()"
-                          [value]="truck?.freightPricePerKm ?? ''"
-                          >
-                        </ion-input>
-                      </ion-row>
-
-                      <ion-row>
-                        <ion-select 
-                          #truckPropertyField 
-                          label="Property" 
-                          label-placement="floating" 
-                          fill="outline" 
-                          interface="popover"
-                          [errorText]="$safeNavigationMigration(formErrorsTruck().truck?.property)"
-                          (ionChange)="updateTruckForm('truck.property',  getTruckPropertyFromPropertyName($event.detail.value))"
-                          [class.ion-touched]="isSubmitAttempted && formErrorsTruck().truck?.property"
-                          [class.ion-invalid]="isSubmitAttempted && formErrorsTruck().truck?.property"
-                          (ionBlur)="formErrorsTruck().truck?.property"
-                          [disabled]="!getIsCommercialEnabled() || getTruckProperty(truck?.property) != null"
-                          [value]="getTruckProperty(truck?.property) ?? ''">
-                          @for(truckProperty of truckPropertiesOptions(); track $index){
-                            <ion-select-option [value]="truckProperty">{{ toTitleCase(truckProperty) }}</ion-select-option>
-                          }
-                        </ion-select>
-                      </ion-row>
-
-                    </div> 
-                  }
-
-                  @if(vehicleCategory === "private"){
-                    <ion-row>
-                      <div class="vehicle-cat-toggle-container">
-                        Enable  <ion-toggle [checked]="getIsPrivateEnabled()" (ionChange)="updateRentalVehicleForm('rentalVehicle.isPublic', $event.detail.checked)"></ion-toggle>
-                      </div>
-                    </ion-row>
-
-                    <ion-row>
-                      <ion-input 
-                        #minDaysRentalField
-                        type="number"
-                        fill="outline"
-                        label="Min Days Rental" 
-                        labelPlacement="floating" 
-                        [errorText]="$safeNavigationMigration(formErrorsRentalVehicle().rentalVehicle?.minDaysRental)"
-                        (keyup)="updateRentalVehicleForm('rentalVehicle.minDaysRental',  BigInt((minDaysRentalField.value || '0').toString()))"
-                        [class.ion-touched]="isSubmitAttempted && formErrorsRentalVehicle().rentalVehicle?.minDaysRental"
-                        [class.ion-invalid]="isSubmitAttempted && formErrorsRentalVehicle().rentalVehicle?.minDaysRental"
-                        (ionBlur)="formErrorsRentalVehicle().rentalVehicle?.minDaysRental && showFieldErrorsRentalVehicle($event.target)"
-                        [disabled]="!getIsPrivateEnabled()"
-                        [value]="rentalVehicle?.minDaysRental ?? ''"
-                        >
-                      </ion-input>
-                    </ion-row>
-
-                    <ion-row>
-                      <ion-input 
-                        #dailyRentalCostField 
-                        fill="outline" 
-                        label="Daily Rental Cost" 
-                        labelPlacement="floating" 
-                        [errorText]="$safeNavigationMigration(formErrorsRentalVehicle().rentalVehicle?.dailyRentalCost)"
-                        (keyup)="updateRentalVehicleForm('rentalVehicle.dailyRentalCost',  parseInt((dailyRentalCostField.value  || '0').toString()))"
-                        [class.ion-touched]="isSubmitAttempted && formErrorsRentalVehicle().rentalVehicle?.dailyRentalCost"
-                        [class.ion-invalid]="isSubmitAttempted && formErrorsRentalVehicle().rentalVehicle?.dailyRentalCost"
-                        (ionBlur)="formErrorsRentalVehicle().rentalVehicle?.dailyRentalCost && showFieldErrorsRentalVehicle($event.target)"
-                        [disabled]="!getIsPrivateEnabled()"
-                        [value]="rentalVehicle?.dailyRentalCost ?? ''"
-                        >
-                      </ion-input>
-                    </ion-row>
-
-                    <ion-row>
-                      <div class="checkbox-option">
-                        <div>
-                          <ion-checkbox 
-                            (ionChange)="updateRentalVehicleForm('rentalVehicle.isDriverMandatory', $event.detail.checked)" 
-                            [checked]="getRentalVehicleDriverRequired()"
-                            [disabled]="!getIsPrivateEnabled()"
-                            [value]="rentalVehicle?.isDriverMandatory ?? ''"
-                            >
-                          </ion-checkbox>
-                        </div>
-                        <div>
-                          Include Driver?
-                        </div>
-                      </div>
-                    </ion-row>
-
-                    @if(getRentalVehicleDriverRequired()){
-                    <ion-row>
-                      <ion-input 
-                        #rentalDriverCostField 
-                        fill="outline" 
-                        label="Driver Cost Per Day" 
-                        labelPlacement="floating" 
-                        [errorText]="$safeNavigationMigration(formErrorsRentalVehicle().rentalVehicle?.driverCost)"
-                        (keyup)="updateRentalVehicleForm('rentalVehicle.driverCost',  parseFloat((rentalDriverCostField.value  || '0').toString()))"
-                        [class.ion-touched]="isSubmitAttempted && formErrorsRentalVehicle().rentalVehicle?.driverCost"
-                        [class.ion-invalid]="isSubmitAttempted && formErrorsRentalVehicle().rentalVehicle?.driverCost"
-                        (ionBlur)="formErrorsRentalVehicle().rentalVehicle?.driverCost && showFieldErrorsRentalVehicle($event.target)"
-                        [disabled]="!getIsPrivateEnabled()"
-                        [value]="rentalVehicle?.driverCost ?? ''"
-                        >
-                      </ion-input>
-                    </ion-row>
-                    }
-                  }
-
-                <ion-row>
-                  <ion-button fill="solid" expand="block" (click)="goToNextSlide( isVehicleFormValid() && (getIsCommercialEnabled() ? isCommercialFormValid() : true) && (getIsPrivateEnabled() ? isPrivateVehicleFormValid() : true) ); isSubmitAttempted = true;">Next</ion-button>
-                </ion-row>
-            </ion-grid>
+            <div class="checkbox-card">
+              <ion-checkbox
+                justify="space-between"
+                [checked]="validatorVehicle.formValues().isManualTransmission"
+                (ionChange)="updateVehicleForm('isManualTransmission', $any($event).detail.checked)">
+                <div class="checkbox-label-group">
+                  <span class="checkbox-title">Manual Transmission?</span>
+                  <span class="checkbox-subtitle">Vehicle operates with a manual stick shift</span>
+                </div>
+              </ion-checkbox>
+            </div>
           </div>
-        </swiper-slide>
 
-        @if(getIsCommercialEnabled()){
-          <swiper-slide>
-            <div>
-              <h4>Select Enrollment</h4>
-            </div>
-            <div class="product-service-options">
-              <ion-grid>
-                <ion-row class="ion-justify-content-center">
-                    @switch (getCommercialProperty()) {
-                      @case (FreightTruckProperty.CRANE)
-                      @case (FreightTruckProperty.FLATBED)
-                      @case (FreightTruckProperty.DROPSIDE)
-                      @case (FreightTruckProperty.STANDARD_BED)
-                      @case (FreightTruckProperty.TIPPER) 
-                      @case (FreightTruckProperty.FREEZER)
-                      @case (FreightTruckProperty.STANDARD_BOX)
-                      @case (FreightTruckProperty.REFRIGERATED){
-                        <!-- Freight
-                        Solid Waste
-                        Water Purified
-                        Water Unpurified
-                        Coconut
-                        Cooking Gas
-                        Honey -->
-                        @for(standardCommercialCard of standardCommercialCards; track $index)
-                        {
-                          <ion-col size="6" size-md="4">
-                            <ion-card class="ion-activatable ripple-parent" (click)="toggleEnrollmentSelection(standardCommercialCard.orderType)" [class.product-service-option-selected]="selectedEnrollments[standardCommercialCard.orderType]">
-                              <div class="product-service-options--image">
-                                <img [src]="standardCommercialCard.image" class="animate-image"/>
-                              </div>
-                              <div class="product-service-options--label">
-                                <ion-text>{{ standardCommercialCard.label }}</ion-text>
-                              </div>
-                              <ion-ripple-effect></ion-ripple-effect>
-                            </ion-card>
-                          </ion-col>
-                        }
-                        @if(getCommercialProperty() === FreightTruckProperty.REFRIGERATED){
-                          <ion-col size="6" size-md="4">
-                            <ion-card class="ion-activatable ripple-parent" (click)="toggleEnrollmentSelection(OrderTypeCards.EGG.orderType)" [class.product-service-option-selected]="selectedEnrollments[OrderTypeCards.EGG.orderType]">
-                              <div class="product-service-options--image">
-                                <img [src]="OrderTypeCards.EGG.image" class="animate-image"/>
-                              </div>
-                              <div class="product-service-options--label">
-                                <ion-text>{{ OrderTypeCards.EGG.label }}</ion-text>
-                              </div>
-                              <ion-ripple-effect></ion-ripple-effect>
-                            </ion-card>
-                          </ion-col>
-                        }
-
-                        <ion-col size="6" size-md="4"></ion-col>
-                      }
-                      @case (FreightTruckProperty.CESSPOOL) {
-                        <ion-card class="ion-activatable ripple-parent" (click)="toggleEnrollmentSelection(OrderTypeCards.EGG.orderType)" [class.product-service-option-selected]="selectedEnrollments[OrderTypeCards.EGG.orderType]">
-                          <div class="product-service-options--image">
-                            <img [src]="OrderTypeCards.CESSPOOL.image" class="animate-image"/>
-                          </div>
-                          <div class="product-service-options--label">
-                            <ion-text>{{ OrderTypeCards.CESSPOOL.label }}</ion-text>
-                          </div>
-                          <ion-ripple-effect></ion-ripple-effect>
-                        </ion-card>
-                      }
-                    }
-                </ion-row>
-              </ion-grid>
+          <!-- Card 2: Registration & Capacity -->
+          <div class="form-section-card">
+            <div class="section-header">
+              <h3>Registration & Capacity</h3>
             </div>
 
-            <ion-button fill="solid" expand="block" (click)="goToNextSlide(getSelectedEnrollmentsLength() > 0)" [disabled]="getSelectedEnrollmentsLength() === 0">Next</ion-button>
-            <ion-button fill="solid" expand="block" (click)="goToPreviousSlide()">Prev</ion-button>
-          </swiper-slide>
-        }
-        <swiper-slide class="schedule-slide">
-          <div class="swiper-slide-inner-container">.
-            Schedule
+            <div class="field-wrapper">
+              <ion-input
+                label="Chassis Number"
+                labelPlacement="stacked"
+                fill="outline"
+                placeholder="e.g. JTFST22P600123456"
+                [value]="validatorVehicle.formValues().chassisNumber"
+                (ionInput)="updateVehicleForm('chassisNumber', $any($event).target.value)"
+                [readonly]="vehicle != null"
+                [class.readonly-input]="vehicle != null">
+              </ion-input>
+              @if (isSubmitAttempted && formErrorsVehicle().chassisNumber) {
+                <span class="error-text">{{ formErrorsVehicle().chassisNumber }}</span>
+              }
+            </div>
 
-            @for(timeslot of getJobTimeslots(); track $index; let i = $index){
-              <div class="time-cards-container">
-                <ion-card class="ion-activatable ripple-parent">
-                  @if(getJobTimeslots().length > 1){
-                    <div class="time-card-header">
-                      <ion-icon name="close-circle-outline" color="danger" (click)="removeJobTimeslot(i)"></ion-icon>
+            <div class="input-row-grid">
+              <div class="field-wrapper">
+                <ion-input
+                  label="License Plate Number"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  placeholder="e.g. 1234 AB"
+                  [value]="validatorVehicle.formValues().licensePlateNumber"
+                  (ionInput)="updateVehicleForm('licensePlateNumber', $any($event).target.value)"
+                  [readonly]="vehicle != null"
+                  [class.readonly-input]="vehicle != null">
+                </ion-input>
+                @if (isSubmitAttempted && formErrorsVehicle().licensePlateNumber) {
+                  <span class="error-text">{{ formErrorsVehicle().licensePlateNumber }}</span>
+                }
+              </div>
+
+              <div class="field-wrapper">
+                <ion-input
+                  label="Seating Capacity"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  type="number"
+                  placeholder="e.g. 3"
+                  [value]="validatorVehicle.formValues().seatingCapacity || ''"
+                  (ionInput)="updateVehicleForm('seatingCapacity', BigInt($any($event).target.value))"
+                  [readonly]="vehicle != null"
+                  [class.readonly-input]="vehicle != null">
+                </ion-input>
+                @if (isSubmitAttempted && formErrorsVehicle().seatingCapacity) {
+                  <span class="error-text">{{ formErrorsVehicle().seatingCapacity }}</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Assigned Driver -->
+          <div class="form-section-card">
+            <div class="section-header">
+              <h3>Driver</h3>
+            </div>
+
+            <div class="driver-selector-box" (click)="toggleSelectDriverModal(true)">
+              <div class="driver-avatar">
+                <ion-icon name="person-outline"></ion-icon>
+              </div>
+              <div class="driver-info">
+                @if (selectedDriver; as driver) {
+                  <span class="driver-name">{{ driver.firstName }} {{ driver.lastName }}</span>
+                  <span class="driver-meta">{{ driver.email }}</span>
+                } @else if (getDriverAccountId()) {
+                  <span class="driver-name">ID: {{ getDriverAccountId() }}</span>
+                  <span class="driver-meta">Tap to change assigned driver</span>
+                } @else {
+                  <span class="driver-name">No Driver Selected</span>
+                  <span class="driver-meta">Tap to assign a driver to this vehicle</span>
+                }
+              </div>
+              <span class="change-pill">{{ getDriverAccountId() ? 'Change' : 'Select' }}</span>
+            </div>
+            @if (isSubmitAttempted && formErrorsVehicle().driverAccountId) {
+              <span class="error-text">{{ formErrorsVehicle().driverAccountId }}</span>
+            }
+          </div>
+
+          <!-- Card 4: Vehicle Type -->
+          <div class="form-section-card">
+            <div class="section-header">
+              <h3>Select Vehicle Type</h3>
+            </div>
+
+            <div class="segment-wrapper">
+              <ion-segment [value]="vehicleCategory" (ionChange)="setVehicleCategory($any($event).detail.value)" mode="ios">
+                <ion-segment-button value="commercial">
+                  <ion-label>Commercial</ion-label>
+                </ion-segment-button>
+                <ion-segment-button value="private">
+                  <ion-label>Private</ion-label>
+                </ion-segment-button>
+              </ion-segment>
+            </div>
+
+            <!-- Commercial Settings -->
+            @if (vehicleCategory === 'commercial') {
+              <div class="category-options-container">
+                <div class="checkbox-card">
+                  <ion-toggle
+                    justify="space-between"
+                    [checked]="getIsCommercialEnabled()"
+                    (ionChange)="updateTruckForm('truck.isPublic', $any($event).detail.checked)">
+                    <span class="checkbox-title">Enable</span>
+                  </ion-toggle>
+                </div>
+
+                @if (getIsCommercialEnabled()) {
+                  <div class="input-row-grid">
+                    <div class="field-wrapper">
+                      <ion-input
+                        label="Base Cost"
+                        labelPlacement="stacked"
+                        fill="outline"
+                        type="number"
+                        placeholder="e.g. 5000"
+                        [value]="validatorTruck.formValues().truck.cost || ''"
+                        (ionInput)="updateTruckForm('truck.cost', parseFloat($any($event).target.value))">
+                      </ion-input>
                     </div>
-                  }
-                  <div class="time-selection-row">
+                    <div class="field-wrapper">
+                      <ion-input
+                        label="Freight Price / km"
+                        labelPlacement="stacked"
+                        fill="outline"
+                        type="number"
+                        placeholder="e.g. 250"
+                        [value]="validatorTruck.formValues().truck.freightPricePerKm || ''"
+                        (ionInput)="updateTruckForm('truck.freightPricePerKm', parseFloat($any($event).target.value))">
+                      </ion-input>
+                    </div>
+                  </div>
+
+                  <div class="input-row-grid">
+                    <div class="field-wrapper">
+                      <ion-input
+                        label="Bed Length (mm)"
+                        labelPlacement="stacked"
+                        fill="outline"
+                        type="number"
+                        placeholder="e.g. 4200"
+                        [value]="validatorTruck.formValues().truck.bedSize.lengthMm || ''"
+                        (ionInput)="updateTruckForm('truck.bedSize.lengthMm', parseInt($any($event).target.value))">
+                      </ion-input>
+                    </div>
+                    <div class="field-wrapper">
+                      <ion-input
+                        label="Bed Width (mm)"
+                        labelPlacement="stacked"
+                        fill="outline"
+                        type="number"
+                        placeholder="e.g. 2100"
+                        [value]="validatorTruck.formValues().truck.bedSize.widthMm || ''"
+                        (ionInput)="updateTruckForm('truck.bedSize.widthMm', parseInt($any($event).target.value))">
+                      </ion-input>
+                    </div>
+                  </div>
+
+                  <div class="field-wrapper">
                     <ion-input
-                      label="Start HH" 
-                      type="number"
-                      label-placement="stacked"
-                      placeholder="00 to 23"
+                      label="Bed Height (mm)"
+                      labelPlacement="stacked"
                       fill="outline"
-                      min="0" 
-                      max="23"
-                      maxlength="2"
-                      [errorText]="formErrorsJobTimeslot().jobTimeslots?.at(i).startHH"
-                      (keyup)="updateJobTimeslotForm(i, 'startHH', $event)"
-                      [class.ion-touched]="isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i).startHH"
-                      [class.ion-invalid]="isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i).startHH"
-                      (ionBlur)="formErrorsJobTimeslot().jobTimeslots?.at(i).startHH && showFieldErrorsJobTimeslot($event.target)"
-                      [value]="timeslot.startHH">
-                    </ion-input> :
-                    <ion-input 
-                      label="Start MM" 
                       type="number"
-                      label-placement="stacked"
-                      placeholder="00 to 59"
-                      fill="outline"
-                      min="0" 
-                      max="59"
-                      maxlength="2"
-                      [errorText]="formErrorsJobTimeslot().jobTimeslots?.at(i).startMM"
-                      (keyup)="updateJobTimeslotForm(i, 'startMM', ($event))"
-                      [class.ion-touched]="isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i).startMM"
-                      [class.ion-invalid]="isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i).startMM"
-                      (ionBlur)="formErrorsJobTimeslot().jobTimeslots?.at(i).startMM && showFieldErrorsJobTimeslot($event.target)"
-                      [value]="timeslot.startMM">
+                      placeholder="e.g. 1800 (enter 0 if open bed)"
+                      [value]="validatorTruck.formValues().truck.bedSize.heightMm || ''"
+                      (ionInput)="updateTruckForm('truck.bedSize.heightMm', parseInt($any($event).target.value))">
                     </ion-input>
                   </div>
-                  <div class="time-selection-row-to">
-                    TO
-                  </div>
-                  <div class="time-selection-row">
-                    <ion-input 
-                      label="End HH" 
-                      type="number"
-                      label-placement="stacked"
-                      placeholder="00 to 23" 
-                      fill="outline"
-                      maxlength="2"
-                      [errorText]="formErrorsJobTimeslot().jobTimeslots?.at(i).endHH"
-                      (keyup)="updateJobTimeslotForm(i, 'endHH', $event)"
-                      [class.ion-touched]="isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i).endHH"
-                      [class.ion-invalid]="isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i).endHH"
-                      (ionBlur)="formErrorsJobTimeslot().jobTimeslots?.at(i).endHH && showFieldErrorsJobTimeslot($event.target)"
-                      [value]="timeslot.endHH">
-                    </ion-input> :
-                    <ion-input 
-                      label="End MM" 
-                      type="number"
-                      label-placement="stacked"
-                      placeholder="00 to 59"
-                      fill="outline"
-                      maxlength="2"
-                      [errorText]="formErrorsJobTimeslot().jobTimeslots?.at(i).endMM"
-                      (keyup)="updateJobTimeslotForm(i, 'endMM', $event)"
-                      [class.ion-touched]="isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i).endMM"
-                      [class.ion-invalid]="isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i).endMM"
-                      (ionBlur)="formErrorsJobTimeslot().jobTimeslots?.at(i).endMM && showFieldErrorsJobTimeslot($event.target)"
-                      [value]="timeslot.endMM">
-                    </ion-input>
-                  </div>
-                  <div class="time-selection-weekday-options-container">
-                    <div class="time-selection-weekday-option">
-                      <ion-checkbox
-                        (ionChange)="updateJobTimeslotForm(i, 'weekdays', $event, Weekdays.SUNDAY.toString())"
-                        [checked]="timeslot.weekdays.includes(0)"
-                      ></ion-checkbox> Sun
-                    </div>
-                    <div class="time-selection-weekday-option">
-                      <ion-checkbox
-                        (ionChange)="updateJobTimeslotForm(i, 'weekdays', $event, Weekdays.MONDAY.toString())"
-                        [checked]="timeslot.weekdays.includes(1)"
-                      ></ion-checkbox> Mon
-                    </div>
-                    <div class="time-selection-weekday-option">
-                      <ion-checkbox
-                        (ionChange)="updateJobTimeslotForm(i, 'weekdays', $event, Weekdays.TUESDAY.toString())"
-                        [checked]="timeslot.weekdays.includes(2)"
-                      ></ion-checkbox> Tue
-                    </div>
-                    <div class="time-selection-weekday-option">
-                      <ion-checkbox
-                        (ionChange)="updateJobTimeslotForm(i, 'weekdays', $event, Weekdays.WEDNESDAY.toString())"
-                        [checked]="timeslot.weekdays.includes(3)"
-                      ></ion-checkbox> Wed
-                    </div>
-                    <div class="time-selection-weekday-option">
-                      <ion-checkbox
-                        (ionChange)="updateJobTimeslotForm(i, 'weekdays', $event, Weekdays.THURSDAY.toString())"
-                        [checked]="timeslot.weekdays.includes(4)"
-                      ></ion-checkbox> Thu
-                    </div>
-                    <div class="time-selection-weekday-option">
-                      <ion-checkbox
-                        (ionChange)="updateJobTimeslotForm(i, 'weekdays', $event, Weekdays.FRIDAY.toString())"
-                        [checked]="timeslot.weekdays.includes(5)"
-                      ></ion-checkbox> Fri
-                    </div>
-                    <div class="time-selection-weekday-option">
-                      <ion-checkbox
-                        (ionChange)="updateJobTimeslotForm(i, 'weekdays', $event, Weekdays.SATURDAY.toString())"
-                        [checked]="timeslot.weekdays.includes(6)"
-                      ></ion-checkbox> Sat
-                    </div>
-                    @if(isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i).weekdays){
-                      <ion-text color="danger">Weekday option is required</ion-text>
-                    }
-                    <div class="range-container">
-                      <div class="range-container-label">
-                        Notice Period
-                      </div>
-                      <ion-range
-                        aria-label="Custom time interval"
-                        [min]="0"
-                        [max]="noticePeriodValues.length - 1"
-                        [step]="1"
-                        [snaps]="true"
-                        [ticks]="true"
-                        [pin]="true"
-                        [pinFormatter]="formatTimeslotNoticePeriodPin"
-                        [value]="getNoticePeriodIndex(timeslot.noticePeriodMs)"
-                        (ionChange)="updateJobTimeslotForm(i, 'noticePeriodMs', null, ((noticePeriodValues[$any($event).detail.value]) * 3.6e+6).toString())"
-                      ></ion-range>
 
-                      <div class="range-label-indicators-container">
-                        @for(step of noticePeriodValues; track $index)
-                        {
-                          <div>
-                            <span>{{step}}hr</span>
-                          </div>
-                        }
-                      </div>
-                    </div>
+                  <div class="field-wrapper">
+                    <ion-select
+                      label="Truck Property"
+                      labelPlacement="stacked"
+                      fill="outline"
+                      interface="popover"
+                      placeholder="Select truck body type"
+                      [value]="getTruckProperty(getCommercialProperty())"
+                      (ionChange)="updateTruckForm('truck.property', getTruckPropertyFromPropertyName($any($event).detail.value))">
+                      @for (truckProperty of truckPropertiesOptions(); track $index) {
+                        <ion-select-option [value]="truckProperty">{{ toTitleCase(truckProperty) }}</ion-select-option>
+                      }
+                    </ion-select>
                   </div>
-                </ion-card>
+                }
               </div>
             }
 
+            <!-- Private Rental Settings -->
+            @if (vehicleCategory === 'private') {
+              <div class="category-options-container">
+                <div class="checkbox-card">
+                  <ion-toggle
+                    justify="space-between"
+                    [checked]="getIsPrivateEnabled()"
+                    (ionChange)="updateRentalVehicleForm('rentalVehicle.isPublic', $any($event).detail.checked)">
+                    <span class="checkbox-title">Enable</span>
+                  </ion-toggle>
+                </div>
 
-            <div style="height: 50px;"></div>
+                @if (getIsPrivateEnabled()) {
+                  <div class="input-row-grid">
+                    <div class="field-wrapper">
+                      <ion-input
+                        label="Daily Rental Cost"
+                        labelPlacement="stacked"
+                        fill="outline"
+                        type="number"
+                        placeholder="e.g. 8500"
+                        [value]="validatorRentalVehicle.formValues().rentalVehicle.dailyRentalCost || ''"
+                        (ionInput)="updateRentalVehicleForm('rentalVehicle.dailyRentalCost', parseFloat($any($event).target.value))">
+                      </ion-input>
+                    </div>
 
-            <ion-button fill="solid" expand="block" type="submit" [disabled]="isSubmitting">{{ vehicle === null ? 'Submit' : 'Save' }}</ion-button>
-            <ion-button fill="solid" expand="block" (click)="goToPreviousSlide()">Prev</ion-button>
+                    <div class="field-wrapper">
+                      <ion-input
+                        label="Min Rental Days"
+                        labelPlacement="stacked"
+                        fill="outline"
+                        type="number"
+                        placeholder="e.g. 2"
+                        [value]="validatorRentalVehicle.formValues().rentalVehicle.minDaysRental || ''"
+                        (ionInput)="updateRentalVehicleForm('rentalVehicle.minDaysRental', BigInt($any($event).target.value))">
+                      </ion-input>
+                    </div>
+                  </div>
 
-            <ion-fab>
-              <ion-fab-button (click)="addJobTimeslot()">
-                <ion-icon name="add"></ion-icon>
-              </ion-fab-button>
-            </ion-fab>
+                  <div class="checkbox-card">
+                    <ion-checkbox
+                      justify="space-between"
+                      [checked]="getRentalVehicleDriverRequired()"
+                      (ionChange)="updateRentalVehicleForm('rentalVehicle.isDriverMandatory', $any($event).detail.checked)">
+                      <span class="checkbox-title">Include Driver?</span>
+                    </ion-checkbox>
+                  </div>
+
+                  @if (getRentalVehicleDriverRequired()) {
+                    <div class="field-wrapper">
+                      <ion-input
+                        label="Driver Cost"
+                        labelPlacement="stacked"
+                        fill="outline"
+                        type="number"
+                        placeholder="e.g. 3500"
+                        [value]="validatorRentalVehicle.formValues().rentalVehicle.driverCost || ''"
+                        (ionInput)="updateRentalVehicleForm('rentalVehicle.driverCost', parseFloat($any($event).target.value))">
+                      </ion-input>
+                    </div>
+                  }
+                }
+              </div>
+            }
           </div>
-        </swiper-slide>
-      </swiper-container>
-    </div>
-  </form>
+
+          <!-- Slide 1 Navigation -->
+          <div class="footer-actions">
+            <ion-button
+              expand="block"
+              class="primary-action-btn"
+              (click)="isSubmitAttempted = true; goToNextSlide(isVehicleFormValid() && (!getIsCommercialEnabled() || isCommercialFormValid()) && (!getIsPrivateEnabled() || isPrivateVehicleFormValid()))">
+              Next
+            </ion-button>
+          </div>
+
+        </div>
+      </div>
+    </swiper-slide>
+
+    <!-- SLIDE 2: SELECT ENROLLMENT -->
+    @if (getIsCommercialEnabled()) {
+      <swiper-slide>
+        <div class="swiper-slide-inner-container">
+          <div class="form-container">
+            <div class="form-section-card">
+              <div class="section-header">
+                <h3>Select Enrollment</h3>
+                <span class="badge-readonly">{{ getSelectedEnrollmentsLength() }} selected</span>
+              </div>
+
+              <div class="enrollment-grid">
+                @switch (getCommercialProperty()) {
+                  @case (FreightTruckProperty.CESSPOOL) {
+                    <div
+                      class="enrollment-card"
+                      [class.selected]="selectedEnrollments[OrderTypeCards.CESSPOOL.orderType]"
+                      (click)="toggleEnrollmentSelection(OrderTypeCards.CESSPOOL.orderType)">
+                      <img [src]="OrderTypeCards.CESSPOOL.image" [alt]="OrderTypeCards.CESSPOOL.label" />
+                      <span>{{ OrderTypeCards.CESSPOOL.label }}</span>
+                    </div>
+                  }
+                  @default {
+                    @for (standardCommercialCard of standardCommercialCards; track $index) {
+                      <div
+                        class="enrollment-card"
+                        [class.selected]="selectedEnrollments[standardCommercialCard.orderType]"
+                        (click)="toggleEnrollmentSelection(standardCommercialCard.orderType)">
+                        <img [src]="standardCommercialCard.image" [alt]="standardCommercialCard.label" />
+                        <span>{{ standardCommercialCard.label }}</span>
+                      </div>
+                    }
+                    @if (getCommercialProperty() === FreightTruckProperty.REFRIGERATED) {
+                      <div
+                        class="enrollment-card"
+                        [class.selected]="selectedEnrollments[OrderTypeCards.EGG.orderType]"
+                        (click)="toggleEnrollmentSelection(OrderTypeCards.EGG.orderType)">
+                        <img [src]="OrderTypeCards.EGG.image" [alt]="OrderTypeCards.EGG.label" />
+                        <span>{{ OrderTypeCards.EGG.label }}</span>
+                      </div>
+                    }
+                  }
+                }
+              </div>
+            </div>
+
+            <div class="footer-actions-row">
+              <ion-button fill="outline" class="secondary-action-btn" (click)="goToPreviousSlide()">
+                Prev
+              </ion-button>
+              <ion-button
+                class="primary-action-btn"
+                [disabled]="getSelectedEnrollmentsLength() === 0"
+                (click)="goToNextSlide(getSelectedEnrollmentsLength() > 0)">
+                Next
+              </ion-button>
+            </div>
+          </div>
+        </div>
+      </swiper-slide>
+    }
+
+    <!-- SLIDE 3: SCHEDULE -->
+    <swiper-slide>
+      <div class="swiper-slide-inner-container">
+        <div class="form-container">
+          <div class="section-header-bar">
+            <h3>Schedule</h3>
+            <ion-button size="small" fill="outline" (click)="addJobTimeslot()">
+              <ion-icon slot="start" name="add"></ion-icon>
+              Add Slot
+            </ion-button>
+          </div>
+
+          @for (timeslot of getJobTimeslots(); track $index; let i = $index) {
+            <div class="form-section-card">
+              <div class="section-header">
+                <h3>Timeslot {{ i + 1 }}</h3>
+                @if (getJobTimeslots().length > 1) {
+                  <ion-button fill="clear" color="danger" size="small" (click)="removeJobTimeslot(i)">
+                    <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+                  </ion-button>
+                }
+              </div>
+
+              <div class="time-range-grid">
+                <div class="time-group">
+                  <span class="sub-label">Start Time</span>
+                  <button
+                    type="button"
+                    class="time-picker-btn"
+                    (click)="openTimePicker(i, 'start')">
+                    {{ formatTimeDisplay(timeslot.startHH, timeslot.startMM) }}
+                  </button>
+                </div>
+
+                <div class="time-divider">TO</div>
+
+                <div class="time-group">
+                  <span class="sub-label">End Time</span>
+                  <button
+                    type="button"
+                    class="time-picker-btn"
+                    (click)="openTimePicker(i, 'end')">
+                    {{ formatTimeDisplay(timeslot.endHH, timeslot.endMM) }}
+                  </button>
+                </div>
+              </div>
+
+              @if (isTimeslotTimeRangeInvalid(timeslot)) {
+                <span class="error-text">End time must be strictly after start time</span>
+              }
+
+              <div class="weekdays-section">
+                <span class="sub-label">Weekdays</span>
+                <div class="weekday-pills">
+                  @for (day of [
+                    { label: 'Sun', val: Weekdays.SUNDAY },
+                    { label: 'Mon', val: Weekdays.MONDAY },
+                    { label: 'Tue', val: Weekdays.TUESDAY },
+                    { label: 'Wed', val: Weekdays.WEDNESDAY },
+                    { label: 'Thu', val: Weekdays.THURSDAY },
+                    { label: 'Fri', val: Weekdays.FRIDAY },
+                    { label: 'Sat', val: Weekdays.SATURDAY }
+                  ]; track day.val) {
+                    <div class="weekday-chip">
+                      <ion-checkbox
+                        [checked]="timeslot.weekdays.includes(day.val)"
+                        (ionChange)="updateJobTimeslotForm(i, 'weekdays', $event, day.val.toString())">
+                      </ion-checkbox>
+                      <span>{{ day.label }}</span>
+                    </div>
+                  }
+                </div>
+                @if (isSubmitAttempted && formErrorsJobTimeslot().jobTimeslots?.at(i)?.weekdays) {
+                  <span class="error-text">Weekday option is required</span>
+                }
+              </div>
+
+              <div class="notice-period-section">
+                <span class="sub-label">Notice Period</span>
+                <div class="range-wrapper">
+                  <ion-range
+                    [min]="0"
+                    [max]="noticePeriodValues.length - 1"
+                    [step]="1"
+                    [snaps]="true"
+                    [ticks]="true"
+                    [pin]="true"
+                    [pinFormatter]="formatTimeslotNoticePeriodPin"
+                    [value]="getNoticePeriodIndex(timeslot.noticePeriodMs)"
+                    (ionChange)="updateJobTimeslotForm(i, 'noticePeriodMs', null, (noticePeriodValues[$any($event).detail.value] * 3600000).toString())">
+                  </ion-range>
+                  <div class="range-labels">
+                    @for (step of noticePeriodValues; track $index) {
+                      <span [class.active]="getNoticePeriodIndex(timeslot.noticePeriodMs) === $index">
+                        {{ step }}hr
+                      </span>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="footer-actions-row">
+            <ion-button fill="outline" class="secondary-action-btn" (click)="goToPreviousSlide()">
+              Prev
+            </ion-button>
+            <ion-button class="primary-action-btn" [disabled]="isSubmitting" (click)="onSubmit()">
+              {{ vehicle === null ? 'Submit' : 'Save' }}
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </swiper-slide>
+
+  </swiper-container>
+
+  <!-- DRIVER SELECTION MODAL -->
+  <ion-modal [isOpen]="isSelectDriverModalOpen" (didDismiss)="toggleSelectDriverModal(false)">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar class="clean-toolbar">
+          <ion-title>Select Driver</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="toggleSelectDriverModal(false)">Close</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="page-background">
+        <div class="form-container">
+          @if (drivers != null) {
+            @for (driver of drivers; track $index) {
+              <div
+                class="driver-selector-box"
+                [class.selected-driver]="driver.accountId === getDriverAccountId()"
+                (click)="selectDriver(driver.accountId)">
+                <div class="driver-avatar">
+                  <ion-icon name="person-outline"></ion-icon>
+                </div>
+                <div class="driver-info">
+                  <span class="driver-name">{{ driver.firstName }} {{ driver.lastName }}</span>
+                  <span class="driver-meta">{{ driver.email }}</span>
+                  <span class="driver-id-sub">ID: {{ driver.accountId }}</span>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- CONTROLLED TIME PICKER MODAL -->
+  <!-- CONTROLLED TIME PICKER MODAL -->
+  <ion-modal
+    [isOpen]="activeTimePicker !== null"
+    (didDismiss)="closeTimePicker()"
+    [initialBreakpoint]="0.38"
+    [breakpoints]="[0, 0.38]">
+    <ng-template>
+      @if (activeTimePicker; as picker) {
+        @if (getJobTimeslots()[picker.index]; as activeSlot) {
+          <ion-header class="ion-no-border">
+            <ion-toolbar class="clean-toolbar">
+              <ion-title>{{ picker.type === 'start' ? 'Select Start Time' : 'Select End Time' }}</ion-title>
+              <ion-buttons slot="end">
+                <ion-button strong (click)="closeTimePicker()">Done</ion-button>
+              </ion-buttons>
+            </ion-toolbar>
+          </ion-header>
+
+          <ion-content [scrollY]="false">
+            <div class="datetime-sheet-body">
+              <ion-picker>
+                <!-- Column 1: Hour (12, 01 - 11) -->
+                <ion-picker-column
+                  [value]="getHour12(picker.type === 'start' ? activeSlot.startHH : activeSlot.endHH)"
+                  (ionChange)="onPicker12Change(picker.index, picker.type, 'HH12', $event)">
+                  @for (h of hours12List; track h) {
+                    <ion-picker-column-option
+                      [value]="h"
+                      [disabled]="picker.type === 'end' && to24Hour(h, getMeridiem(activeSlot.endHH)) < (activeSlot.startHH ?? 0)">
+                      {{ h.toString().padStart(2, '0') }}
+                    </ion-picker-column-option>
+                  }
+                </ion-picker-column>
+
+                <!-- Column 2: Minute (00 - 59) -->
+                <ion-picker-column
+                  [value]="picker.type === 'start' ? (activeSlot.startMM ?? 0) : (activeSlot.endMM ?? 0)"
+                  (ionChange)="onPicker12Change(picker.index, picker.type, 'MM', $event)">
+                  @for (m of minutesList; track m) {
+                    <ion-picker-column-option
+                      [value]="m"
+                      [disabled]="picker.type === 'end' && (activeSlot.endHH ?? 0) === (activeSlot.startHH ?? 0) && m <= (activeSlot.startMM ?? 0)">
+                      {{ m.toString().padStart(2, '0') }}
+                    </ion-picker-column-option>
+                  }
+                </ion-picker-column>
+
+                <!-- Column 3: AM / PM on the right -->
+                <ion-picker-column
+                  [value]="getMeridiem(picker.type === 'start' ? activeSlot.startHH : activeSlot.endHH)"
+                  (ionChange)="onPicker12Change(picker.index, picker.type, 'MERIDIEM', $event)">
+                  <ion-picker-column-option
+                    value="AM"
+                    [disabled]="picker.type === 'end' && (activeSlot.startHH ?? 0) >= 12">
+                    AM
+                  </ion-picker-column-option>
+                  <ion-picker-column-option value="PM">
+                    PM
+                  </ion-picker-column-option>
+                </ion-picker-column>
+              </ion-picker>
+            </div>
+          </ion-content>
+        }
+      }
+    </ng-template>
+  </ion-modal>
+
+
 
 </ion-content>

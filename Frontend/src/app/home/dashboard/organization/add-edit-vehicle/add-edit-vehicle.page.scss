@@ -1,104 +1,23 @@
-ion-grid {
-    padding-bottom: 40px;
-}
+.clean-toolbar {
+  --background: #ffffff;
+  --border-color: #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
 
-.vehicle-details-section{
-    padding: 20px 0 10px 0;
-}
-
-.checkbox-option{
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-ion-grid ion-row {
-    padding: 10px 0;
-}
-
-.truck-features-section{
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.vehicle-cat-toggle-container{
-    display: flex;
-    gap: 10px;
-    padding: 10px 0 0px 0;
-}
-
-.driver-row{
-    padding: 20px 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    border-bottom: 1px solid lightgray;
-}
-
-.header-action-icons{
-    display: flex;
-    padding: 0 20px 0 0;
-    font-size: 20px;
-}
-
-.schedule-slide{
-    min-height: calc(100vh - 100px);
-    // background-color: red;
-    position: relative; 
-}
-
-
-.schedule-slide ion-fab{
-    position: absolute;
-    bottom: 0px;
-    right: 0px;
-}
-
-.schedule-slide ion-fab-button {
-  --box-shadow: none;
-}
-
-.schedule-slide .time-selection-row{
-    display: flex;
-    align-items: center;
-    gap: 20px;
+  ion-title {
+    font-weight: 600;
     font-size: 18px;
+    color: #111827;
+  }
 }
 
-.schedule-slide ion-card{
-    border: 1px solid lightgray;
-    padding: 20px;
-    color: rgb(60, 60, 60);
+.header-action-icons {
+  display: flex;
+  padding-right: 8px;
+  font-size: 20px;
 }
 
-.time-selection-row-to{
-    text-align: center;
-    padding: 10px 0;
-}
-
-.time-cards-container{
-    display: flex;
-    flex-direction: column;
-    padding: 20px 0;
-}
-
-.time-selection-weekday-options-container{
-    padding-top: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.time-selection-weekday-option{
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-ion-checkbox {
-  --border-color: #ababab;         /* Outline color when unchecked */
-  --border-color-checked: #808080;   /* Outline color when checked */
+.page-background {
+  --background: #f8fafc;
 }
 
 .swiper-container {
@@ -108,96 +27,375 @@ ion-checkbox {
 
 swiper-slide {
   height: auto;
-  overflow-y: auto; // Enables vertical scrolling inside the slide
-  display: block;    // Prevents flexbox vertical squishing/centering issues
+  overflow-y: auto;
+  display: block;
   box-sizing: border-box;
 }
 
-ion-fab {
-    position: fixed;
+.swiper-slide-inner-container {
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
 }
 
-.product-service-options{
-    width: 100%;
-    max-width: 1000px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    // padding-top: 20px;
+.form-container {
+//   padding: 16px 16px 40px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 680px;
+  margin: 0 auto;
 }
 
-.swiper-slide-inner-container{
-    max-height: calc(100vh - 96px);
-    overflow: auto;
+.form-section-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
-.product-service-option-selected {
-    border: 1px solid var(--ion-color-primary);
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 2px;
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+    letter-spacing: -0.01em;
+  }
+
+  .badge-readonly {
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
 }
 
-.product-service-options ion-card{
-    cursor: pointer;
-    // width: 100%;
-    height: 160px;
-    display: flex;
-    flex-direction: column;
-}
-ion-col{
-    padding: 10px;
-}
+.section-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
-
-.product-service-options--label{
-    display: flex;
-    justify-content: center;
+  h3 {
+    margin: 0;
     font-size: 16px;
-    padding: 20px 10px;
-    text-align: center;
-    // color: var(--ion-color-secondary);
+    font-weight: 600;
+    color: #0f172a;
+  }
 }
 
-.product-service-options--image{
-    display: flex;
-    justify-content: center;
-    padding: 20px 20px 0 20px;
-    flex: 1;
+.input-row-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
-.product-service-options--image img {
-    max-height: 80px;
+.field-wrapper {
+  width: 100%;
+
+  ion-input,
+  ion-select {
+    --border-radius: 12px;
+    --border-color: #cbd5e1;
+    --padding-start: 14px;
+    --padding-end: 14px;
+    font-size: 16px;
+  }
+
+  /* Notched border label for ion-input */
+  ion-input::part(label) {
+    font-size: 15px;
+    font-weight: 500;
+    color: #334155;
+    transform: translateY(35%) scale(0.92);
+  }
+
+  /* Inside-box stacked label for ion-select (Fuel Type, Truck Property) */
+  ion-select::part(label) {
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+    padding-bottom: 4px;
+    transform: none;
+  }
+
+  .readonly-input {
+    --background: #f8fafc;
+    --border-color: #e2e8f0;
+    color: #64748b;
+  }
 }
 
-.time-card-header{
-    display: flex;
-    justify-content: right;
-    font-size: 24px;
-    padding-bottom: 20px;
+.error-text {
+  display: block;
+  font-size: 12px;
+  color: var(--ion-color-danger);
+  padding-top: 4px;
+  padding-left: 4px;
 }
 
-.time-card-header ion-icon {
-    cursor: pointer;
-}
+/* Driver Selector Card */
+.driver-selector-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 
-.notification-selection-group{
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
+  &:active {
+    background: #f1f5f9;
+  }
 
-.notification-selection-group-item{
+  &.selected-driver {
+    border-color: var(--ion-color-primary);
+    background: #eff6ff;
+  }
+
+  .driver-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: var(--ion-color-primary);
     display: flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .driver-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+
+    .driver-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .driver-meta {
+      font-size: 12px;
+      color: #64748b;
+      padding-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .driver-id-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      padding-top: 2px;
+    }
+  }
+
+  .change-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ion-color-primary);
+    background: #eff6ff;
+    padding: 5px 10px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
 }
 
-.range-container{
+/* Checkboxes & Toggles */
+.checkbox-card {
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+
+  ion-checkbox,
+  ion-toggle {
     width: 100%;
-    position: relative;
+    --border-color: #94a3b8;
+    --border-color-checked: var(--ion-color-primary);
+  }
+
+  .checkbox-label-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .checkbox-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1e293b;
+  }
+
+  .checkbox-subtitle {
+    font-size: 12px;
+    color: #64748b;
+  }
 }
 
-.range-container-label{
-    position: absolute;
-    top: 10px;
+/* Segmented Toggle */
+.segment-wrapper {
+  padding: 2px 0;
+
+  ion-segment {
+    --background: #f1f5f9;
+    border-radius: 10px;
+    padding: 3px;
+  }
+}
+
+.category-options-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+/* Enrollment Grid */
+.enrollment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.enrollment-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  background: #ffffff;
+  text-align: center;
+  transition: all 0.15s ease;
+
+  img {
+    height: 56px;
+    object-fit: contain;
+  }
+
+  span {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1e293b;
+  }
+
+  &.selected {
+    border: 2px solid var(--ion-color-primary);
+    background: #eff6ff;
+  }
+}
+
+/* Schedule Builder */
+.sub-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.time-range-grid {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .time-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .time-picker-btn {
+    width: 100%;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+    text-align: center;
+    cursor: pointer;
+
+    &:active {
+      background: #e2e8f0;
+    }
+  }
+
+  .time-divider {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    padding-top: 22px;
+  }
+}
+
+.datetime-sheet-body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  background: #ffffff;
+  padding: 0 16px;
+
+  ion-picker {
+    width: 100%;
+    max-width: 300px;
+    height: 185px;
+    margin-top: -12px;
+  }
+}
+
+.weekdays-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .weekday-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .weekday-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 13px;
+    color: #1e293b;
+  }
+}
+
+.notice-period-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .range-wrapper {
@@ -205,16 +403,14 @@ ion-col{
 }
 
 ion-range {
-  /* Remove default vertical padding so labels sit closer to the track */
   --padding-bottom: 0px;
-  /* Ensure explicit side padding matches the label container */
   padding-inline: 16px;
 }
 
 .range-labels {
   display: flex;
   justify-content: space-between;
-  padding-inline: 16px; /* Must match ion-range padding-inline */
+  padding-inline: 16px;
   margin-top: -4px;
 }
 
@@ -222,7 +418,6 @@ ion-range {
   font-size: 12px;
   color: var(--ion-color-medium);
   text-align: center;
-  /* Keeps text centered directly under each tick point */
   width: 0;
   display: flex;
   justify-content: center;
@@ -235,10 +430,30 @@ ion-range {
   font-weight: 600;
 }
 
+/* Footer Buttons */
+.footer-actions {
+  padding-top: 8px;
 
-.range-label-indicators-container{
-    display: flex;
-    justify-content: space-between;
-    gap: 5px;
-    padding: 0 0 0 7px;
+  .primary-action-btn {
+    --border-radius: 12px;
+    height: 48px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+}
+
+.footer-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 8px;
+
+  .secondary-action-btn,
+  .primary-action-btn {
+    --border-radius: 12px;
+    height: 48px;
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0;
+  }
 }
